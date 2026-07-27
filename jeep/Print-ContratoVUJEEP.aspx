@@ -1419,7 +1419,7 @@
             <img src="../img/header-contratoJEEP.png" style="width: 18cm;" />
             <br />
                     <span style="font-size: 17px;">
-                    <img src="../img/GUIDADOCOMPRADORJEEP.PNG" style="height: 695px; width: 628px;" />
+                    <img src="../img/GUIDADOCOMPRADORJEEP.PNG?v=20260727-eletrificados01" style="height: 695px; width: 628px;" />
                     </span>
                     
                     <br />

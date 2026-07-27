@@ -1367,7 +1367,7 @@
             <img src="../img/header-contratoBYD.png" style="width: 18cm;" />
             <br />
                     <span style="font-size: 17px;">
-                    <img src="../img/GUIDADOCOMPRADORBYD.PNG" style="height: 695px; width: 628px;" />
+                    <img src="../img/GUIDADOCOMPRADORBYD.PNG?v=20260727-eletrificados01" style="height: 695px; width: 628px;" />
                     </span>
                     
                     <br />
@@ -1404,7 +1404,7 @@
             <img src="../img/header-contratoBYD.png" style="width: 18cm;" />
             <br />
                     <span style="font-size: 17px;">
-                    <img src="../img/GUIDADOCOMPRADORBYD.PNG" style="height: 695px; width: 628px;" />
+                    <img src="../img/GUIDADOCOMPRADORBYD.PNG?v=20260727-eletrificados01" style="height: 695px; width: 628px;" />
                     </span>
                     
                     <br />
