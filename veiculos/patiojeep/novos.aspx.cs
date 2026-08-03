@@ -228,14 +228,24 @@ public partial class veiculos_patio_novos : System.Web.UI.Page
         );
 
         string resultado = resposta.Rows.Count > 0 ? Valor(resposta.Rows[0], "resultado") : "";
-        if (resultado == "s")
+        if (resultado == "s" || resultado == "sv")
         {
-            PatioJeepAuditoria.Registrar("NOVOS_REGISTRO_SALVO", Session["usuario"], veiculo, "Loja=" + loja);
+            bool constaComoVendido = resultado == "sv";
+            PatioJeepAuditoria.Registrar(
+                constaComoVendido ? "NOVOS_REGISTRO_SALVO_COM_AVISO_VENDIDO" : "NOVOS_REGISTRO_SALVO",
+                Session["usuario"],
+                veiculo,
+                "Loja=" + loja + (constaComoVendido ? "; Aviso=Consta como vendido no Dealernet" : ""));
             PatioFotoResultado foto = PatioFotoHelper.SalvarFotoBase64(Context, "NOVO", Convert.ToString(veiculo), null, hfRegistroFotoBase64.Value, UsuarioAtual());
             if (foto.Sucesso && !foto.SemFoto)
             {
                 PatioJeepAuditoria.Registrar("NOVOS_FOTO_SALVA", Session["usuario"], veiculo, foto.Url);
-                MostrarMensagem("success", "Registro salvo", "Ve\u00edculo novo registrado no p\u00e1tio com foto comprimida.");
+                MostrarMensagem(
+                    constaComoVendido ? "warning" : "success",
+                    constaComoVendido ? "Registro salvo com aviso" : "Registro salvo",
+                    constaComoVendido
+                        ? "Ve\u00edculo registrado no p\u00e1tio com foto. Aten\u00e7\u00e3o: o sistema interno indica que ele consta como vendido."
+                        : "Ve\u00edculo novo registrado no p\u00e1tio com foto comprimida.");
             }
             else if (!foto.Sucesso)
             {
@@ -243,7 +253,12 @@ public partial class veiculos_patio_novos : System.Web.UI.Page
             }
             else
             {
-                MostrarMensagem("success", "Registro salvo", "Ve\u00edculo novo registrado no p\u00e1tio com sucesso.");
+                MostrarMensagem(
+                    constaComoVendido ? "warning" : "success",
+                    constaComoVendido ? "Registro salvo com aviso" : "Registro salvo",
+                    constaComoVendido
+                        ? "Ve\u00edculo registrado no p\u00e1tio. Aten\u00e7\u00e3o: o sistema interno indica que ele consta como vendido."
+                        : "Ve\u00edculo novo registrado no p\u00e1tio com sucesso.");
             }
             txtRegistroSerie.Text = "";
             LimparRegistro(false);
@@ -259,7 +274,7 @@ public partial class veiculos_patio_novos : System.Web.UI.Page
 
         if (resultado == "v")
         {
-            MostrarMensagem("warning", "Ve\u00edculo vendido", "O sistema identificou que este ve\u00edculo j\u00e1 consta como vendido. Ele n\u00e3o ser\u00e1 registrado no p\u00e1tio.");
+            MostrarMensagem("warning", "Ve\u00edculo vendido", "O sistema identificou que este ve\u00edculo consta como vendido. Atualize a tela e tente salvar novamente; se o aviso persistir, acione a TI.");
             return;
         }
 

@@ -37,6 +37,49 @@ BEGIN
 END;
 GO
 
+IF COL_LENGTH('dbo.veiculos_patio_locacao', 'status_operacional') IS NULL
+BEGIN
+    ALTER TABLE dbo.veiculos_patio_locacao
+        ADD status_operacional varchar(30) NOT NULL
+            CONSTRAINT DF_veiculos_patio_locacao_status_operacional DEFAULT ('NO_PATIO') WITH VALUES;
+END;
+GO
+
+IF COL_LENGTH('dbo.veiculos_patio_locacao', 'dt_status_operacional') IS NULL
+BEGIN
+    ALTER TABLE dbo.veiculos_patio_locacao
+        ADD dt_status_operacional datetime NULL;
+END;
+GO
+
+IF COL_LENGTH('dbo.veiculos_patio_locacao', 'usuario_status_operacional') IS NULL
+BEGIN
+    ALTER TABLE dbo.veiculos_patio_locacao
+        ADD usuario_status_operacional varchar(100) NULL;
+END;
+GO
+
+IF COL_LENGTH('dbo.veiculos_patio_locacao', 'dt_baixa_manual') IS NULL
+BEGIN
+    ALTER TABLE dbo.veiculos_patio_locacao
+        ADD dt_baixa_manual datetime NULL;
+END;
+GO
+
+IF COL_LENGTH('dbo.veiculos_patio_locacao', 'usuario_baixa_manual') IS NULL
+BEGIN
+    ALTER TABLE dbo.veiculos_patio_locacao
+        ADD usuario_baixa_manual varchar(100) NULL;
+END;
+GO
+
+IF COL_LENGTH('dbo.veiculos_patio_locacao', 'motivo_baixa_manual') IS NULL
+BEGIN
+    ALTER TABLE dbo.veiculos_patio_locacao
+        ADD motivo_baixa_manual varchar(500) NULL;
+END;
+GO
+
 IF OBJECT_ID('dbo.veiculos_patio_baixa_venda_log', 'U') IS NULL
 BEGIN
     CREATE TABLE dbo.veiculos_patio_baixa_venda_log
@@ -208,31 +251,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    IF EXISTS
-    (
-        SELECT 1
-        FROM GrupoBali_DealernetWF.dbo.Veiculo v
-        INNER JOIN GrupoBali_DealernetWF.dbo.VendasVeiculos vv
-            ON LTRIM(RTRIM(vv.Veiculo_Chassi COLLATE DATABASE_DEFAULT)) = LTRIM(RTRIM(v.Veiculo_Chassi COLLATE DATABASE_DEFAULT))
-        WHERE v.Veiculo_Codigo = @ve_nr
-    )
-    BEGIN
-        UPDATE l
-           SET l.baixado_venda = 1,
-               l.dt_baixa_venda = COALESCE(l.dt_baixa_venda, GETDATE()),
-               l.chassi_baixa = v.Veiculo_Chassi COLLATE DATABASE_DEFAULT,
-               l.baixa_origem = 'VendasVeiculos',
-               l.baixa_observacao = 'Baixa automatica por venda'
-        FROM dbo.veiculos_patio_locacao l
-        INNER JOIN GrupoBali_DealernetWF.dbo.Veiculo v
-            ON ISNUMERIC(l.ve_nr) = 1
-           AND CAST(l.ve_nr AS int) = v.Veiculo_Codigo
-        WHERE l.ve_nr = CONVERT(varchar(50), @ve_nr)
-          AND l.baixado_venda = 0;
-
-        SELECT 'v' AS resultado;
-        RETURN;
-    END;
+    DECLARE @consta_vendido bit = 0;
 
     IF EXISTS
     (
@@ -249,12 +268,42 @@ BEGIN
     IF EXISTS
     (
         SELECT 1
+        FROM GrupoBali_DealernetWF.dbo.Veiculo v
+        INNER JOIN GrupoBali_DealernetWF.dbo.VendasVeiculos vv
+            ON LTRIM(RTRIM(vv.Veiculo_Chassi COLLATE DATABASE_DEFAULT)) = LTRIM(RTRIM(v.Veiculo_Chassi COLLATE DATABASE_DEFAULT))
+        WHERE v.Veiculo_Codigo = @ve_nr
+    )
+    BEGIN
+        SET @consta_vendido = 1;
+    END;
+
+    IF EXISTS
+    (
+        SELECT 1
         FROM dbo.veiculos_patio_locacao
         WHERE ve_nr = CONVERT(varchar(50), @ve_nr)
           AND baixado_venda = 1
     )
     BEGIN
-        SELECT 'v' AS resultado;
+        UPDATE dbo.veiculos_patio_locacao
+           SET fun_cad = @fun_cad,
+               loja_id = @loja,
+               loja_atual_id = NULL,
+               dt_cad = GETDATE(),
+               baixado_venda = 0,
+               dt_baixa_venda = NULL,
+               chassi_baixa = NULL,
+               baixa_origem = NULL,
+               baixa_observacao = NULL,
+               status_operacional = 'NO_PATIO',
+               dt_status_operacional = NULL,
+               usuario_status_operacional = NULL,
+               dt_baixa_manual = NULL,
+               usuario_baixa_manual = NULL,
+               motivo_baixa_manual = NULL
+        WHERE ve_nr = CONVERT(varchar(50), @ve_nr);
+
+        SELECT CASE WHEN @consta_vendido = 1 THEN 'sv' ELSE 's' END AS resultado;
         RETURN;
     END;
 
@@ -263,7 +312,7 @@ BEGIN
     VALUES
         (@ve_nr, @fun_cad, @loja, GETDATE(), 0);
 
-    SELECT 's' AS resultado;
+    SELECT CASE WHEN @consta_vendido = 1 THEN 'sv' ELSE 's' END AS resultado;
 END;
 GO
 
