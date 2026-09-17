@@ -135,6 +135,11 @@
                                             </tr>--%>
                                         </table>
 
+                                        <div style="margin-top: 28px; text-align: center;">
+                                            <div style="font-family: Arial, sans-serif; font-size: 20px; font-weight: bold; margin-bottom: 10px;">PIX</div>
+                                            <img src="../img/pix-contas-byd.png" alt="QR Code PIX da Bali Auto Eletrics" style="display: block; width: 220px; height: auto; max-width: 100%; margin: 0 auto;" />
+                                        </div>
+
                                     </div>
 
 
