@@ -354,7 +354,7 @@ order by usuario_nome "></asp:SqlDataSource>
                                 
 
 <ContentTemplate>
-                                    Número do Contrato <asp:TextBox ID="txtContrato" runat="server" Width="40px"></asp:TextBox>
+                                    Número do Contrato <asp:TextBox ID="txtContrato" runat="server" Width="90px" MaxLength="10" autocomplete="off" inputmode="numeric"></asp:TextBox>
                                      &nbsp;&nbsp;&nbsp;
                                      <asp:ImageButton ID="ImageButton1" ImageUrl="~/img/ok.png" Width="22px" runat="server" OnClick="ImageButton1_Click"  />
                                     <br />

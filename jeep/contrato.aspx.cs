@@ -23,6 +23,16 @@ public partial class veiculos_contrato : System.Web.UI.Page
     private const int LimiteLinhasConsulta = 750;
     private const int MilissegundosConsultaLenta = 2500;
 
+    private int ContratoEdicaoCarregado
+    {
+        get
+        {
+            int contrato;
+            return Int32.TryParse(Convert.ToString(ViewState["ContratoEdicaoCarregado"]), out contrato) ? contrato : 0;
+        }
+        set { ViewState["ContratoEdicaoCarregado"] = value; }
+    }
+
     protected void Page_Load(object sender, EventArgs e)
     {
 
@@ -1927,14 +1937,18 @@ public partial class veiculos_contrato : System.Web.UI.Page
   protected void ImageButton1_Click(object sender, ImageClickEventArgs e)
     {
 
-        string contrato = (txtContrato.Text ?? "").Trim();
-        txtContrato.Text = contrato;
-        if (String.IsNullOrEmpty(contrato))
+        ContratoEdicaoCarregado = 0;
+        string contratoTexto = (txtContrato.Text ?? "").Trim();
+        int contratoId;
+        if (!Int32.TryParse(contratoTexto, out contratoId) || contratoId <= 0)
         {
-            ExibirAlerta("Informe o número do contrato para consultar.");
+            ExibirAlerta("Informe um número de contrato válido para consultar.");
             txtContrato.Focus();
             return;
         }
+
+        string contrato = contratoId.ToString(CulturaBrasil);
+        txtContrato.Text = contrato;
 
         string cliente; string endereco; string cep; string bairro; string cidade; string UF;
         string cpfcnpj; string RGIE; string nascimento; string tel_residencial; string tel_comercial;
@@ -1980,15 +1994,24 @@ public partial class veiculos_contrato : System.Web.UI.Page
         rbtnEdAVISTA.Checked = modalidade_pagamento == "A";
         rbtnEdAprazo.Checked = modalidade_pagamento == "F";
         chkConfereEdicao.Checked = false;
+        ContratoEdicaoCarregado = contratoId;
         GuardarSnapshotEdicao();
 
     }
 
   protected void btnEditareGravar_Click(object sender, EventArgs e)
   {
-
+      int contratoId = ContratoEdicaoCarregado;
       try
         {
+      if (contratoId <= 0)
+      {
+          RegistrarContratoOperacao("EDICAO_SEM_CONSULTA", "Tentativa de gravar sem contrato carregado.");
+          ExibirAlerta("Consulte o contrato novamente antes de gravar as alterações.");
+          return;
+      }
+
+      txtContrato.Text = contratoId.ToString(CulturaBrasil);
       if (!CalcularValoresEdicao(true))
       {
           RegistrarContratoOperacao("VALIDACAO_CALCULO_EDICAO", "Falha ao calcular financiamento/saldo antes da edição.");
@@ -2031,7 +2054,7 @@ public partial class veiculos_contrato : System.Web.UI.Page
       }
 
       Veiculos vec = new Veiculos();
-           string contrato = vec.update_contrato_vendajeep(Convert.ToInt16(txtContrato.Text), txtEdCliente.Text, txtEdEndereco.Text, txtEdCep.Text, txtEdBairro.Text, txtEdCidade.Text,
+           string contrato = vec.update_contrato_vendajeep(contratoId, txtEdCliente.Text, txtEdEndereco.Text, txtEdCep.Text, txtEdBairro.Text, txtEdCidade.Text,
                 txtEdUF.Text, txtEdCPF.Text, txtEdRG.Text, txtEdNascimento.Text, txtEdTelRes.Text,
                 txtEdComercial.Text, txtEdCelular.Text, txtEdEmail.Text, txtEdMarca.Text, txtEdModelo.Text, txtEdCorExt.Text,
                 txtEdChassi.Text, txtEdAnomodelo.Text, txtEdOpcionais.Text, modpag, txtEdFinanceira.Text, Convert.ToString(txtEdValorVeic.Text),
@@ -2040,7 +2063,7 @@ public partial class veiculos_contrato : System.Web.UI.Page
                 txtEdNumeroParcelas.Text, txtEdValorParcela.Text, txtEdPlanoFinanciamento.Text, txtEdCortesias.Text,
                 txtEdObs.Text, txtEdPrevisao.Text, txtEdVendedor.Text, txtEdVALORUSADOAVAILACAO.Text, txtEdQuitacao.Text, txtEdSaldoAvaliacao.Text);
 
-        RegistrarHistoricoEdicao(txtContrato.Text);
+        RegistrarHistoricoEdicao(contratoId.ToString(CulturaBrasil));
         InvalidarCachesContrato();
         RegistrarContratoOperacao("EDICAO_SUCESSO", DetalheContratoEdicao());
         GuardarSnapshotEdicao();
@@ -2053,7 +2076,7 @@ public partial class veiculos_contrato : System.Web.UI.Page
 
        catch (Exception ex)
         {
-            RegistrarContratoOperacao("ERRO_EDICAO", ex.Message);
+            RegistrarContratoOperacao("ERRO_EDICAO", "Contrato=" + contratoId.ToString(CulturaBrasil) + "; Erro=" + ex.Message);
             ExibirAlerta("Não foi possível alterar o contrato. Revise valores, modalidade de pagamento, parcelas e vendedor.");
         }
 
