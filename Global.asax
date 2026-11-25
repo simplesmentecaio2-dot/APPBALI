@@ -8,6 +8,11 @@
     {
         try
         {
+            if (ReescreverSistemaPatioAntigo())
+            {
+                return;
+            }
+
             if (DeveBloquearRecursoSensivel())
             {
                 BloquearRecursoSensivel();
@@ -312,6 +317,22 @@
         string caminho = Request.AppRelativeCurrentExecutionFilePath ?? "";
         return caminho.Equals("~/veiculos/patiojeep/registrar.aspx", StringComparison.OrdinalIgnoreCase) ||
             caminho.Equals("~/veiculos/patiojeep/novos.aspx", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool ReescreverSistemaPatioAntigo()
+    {
+        if (Context == null || Request == null) return false;
+
+        string caminho = Request.AppRelativeCurrentExecutionFilePath ?? "";
+        bool sistemaAntigo = caminho.Equals("~/veiculos/patiojeep", StringComparison.OrdinalIgnoreCase) ||
+            caminho.StartsWith("~/veiculos/patiojeep/", StringComparison.OrdinalIgnoreCase);
+
+        if (!sistemaAntigo) return false;
+
+        Response.Cache.SetCacheability(HttpCacheability.NoCache);
+        Response.Cache.SetNoStore();
+        Context.RewritePath(VirtualPathUtility.ToAbsolute("~/veiculos/patio-mudou.html"), false);
+        return true;
     }
 
     private bool UsuarioLogado()
