@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Web;
@@ -153,6 +154,19 @@ public class IntranetManutencaoLinks : IHttpHandler
         }
 
         AvisoConfig aviso = CarregarAviso(context);
+        string expiracao = context.Request.Form["expiresOn"];
+        if (expiracao != null)
+        {
+            expiracao = Limpar(expiracao);
+            DateTime data;
+            if (expiracao.Length > 0 && !DateTime.TryParseExact(expiracao, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out data))
+            {
+                context.Response.StatusCode = 400;
+                EscreverJson(context, new { ok = false, message = "Informe uma data de expira\u00e7\u00e3o v\u00e1lida." });
+                return;
+            }
+            aviso.expiresOn = expiracao;
+        }
         aviso.autoOpen = ValorBooleano(context.Request.Form["autoOpen"]);
 
         HttpPostedFile arquivoEnviado = context.Request.Files["noticeImageFile"];
@@ -531,6 +545,7 @@ public class IntranetManutencaoLinks : IHttpHandler
     {
         public string image { get; set; }
         public bool autoOpen { get; set; }
+        public string expiresOn { get; set; }
         public string updatedAt { get; set; }
     }
 }

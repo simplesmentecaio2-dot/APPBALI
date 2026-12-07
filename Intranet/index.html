@@ -9,7 +9,7 @@
   <link rel="icon" href="resources/imagens/favicon.ico">
   <link rel="stylesheet" href="resources/css/bootstrap.min.css">
   <link rel="stylesheet" href="../css/bootstrap-icons.min.css?v=20260701-intranet-icons">
-  <link rel="stylesheet" href="resources/css/index.css?v=20260718-aviso-modal05">
+  <link rel="stylesheet" href="resources/css/index.css?v=20261207-busca-avisos">
 </head>
 <body>
   <div class="app-shell">
@@ -39,6 +39,16 @@
     </header>
 
     <main id="top">
+      <div class="container-fluid px-3 px-lg-4">
+        <div id="noticeBanner" class="notice-banner" hidden>
+          <button type="button" id="openCurrentNotice" aria-haspopup="dialog">
+            <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
+            <strong>Aviso importante</strong>
+            <span id="noticeBannerDeadline"></span>
+            <span class="notice-banner-action">Ver aviso <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+          </button>
+        </div>
+      </div>
       <section class="hero-section">
         <div class="container-fluid px-3 px-lg-4">
           <div class="hero-card">
@@ -78,18 +88,24 @@
               </div>
               <p id="shortcutLoadStatus" class="toolbar-status" aria-live="polite">Carregando atalhos salvos...</p>
             </div>
-            <div class="quick-filters" aria-label="Categorias">
-              <button type="button" class="category-chip active" data-filter-section="all"><i class="bi bi-ui-checks-grid"></i>Todos<span>107</span></button>
-              <button type="button" class="category-chip" data-filter-section="favorites"><i class="bi bi-star-fill"></i>Favoritos<span>0</span></button>
-              <button type="button" class="category-chip" data-filter-section="recent"><i class="bi bi-clock-history"></i>Recentes<span>0</span></button>
+            <div class="quick-filters" role="group" aria-label="Filtros de atalhos">
+              <div class="quick-filter-row">
+              <button type="button" class="category-chip active" data-filter-section="all" aria-pressed="true"><i class="bi bi-ui-checks-grid"></i>Todos<span>107</span></button>
+              <button type="button" class="category-chip" data-filter-section="favorites" aria-pressed="false"><i class="bi bi-star-fill"></i>Favoritos<span>0</span></button>
+              <button type="button" class="category-chip" data-filter-section="recent" aria-pressed="false"><i class="bi bi-clock-history"></i>Recentes<span>0</span></button>
+              <button type="button" id="toggleCompactMode" class="category-chip utility-chip" aria-pressed="false"><i class="bi bi-arrows-collapse"></i>Compacto</button>
+              </div>
+              <div class="quick-filter-row brand-filter-row" role="group" aria-label="Marcas">
               <a href="#bali" class="category-chip" data-filter-section="bali"><i class="bi bi-building"></i>Bali Fiat<span>36</span></a>
               <a href="#jeep" class="category-chip" data-filter-section="jeep"><i class="bi bi-truck-front"></i>Bali Jeep<span>21</span></a>
               <a href="#byd" class="category-chip" data-filter-section="byd"><i class="bi bi-lightning-charge"></i>Bali BYD<span>12</span></a>
+              </div>
+              <div class="quick-filter-row">
               <a href="#bancos" class="category-chip" data-filter-section="bancos"><i class="bi bi-bank"></i>Bancos<span>7</span></a>
               <a href="#tecnologia" class="category-chip" data-filter-section="tecnologia"><i class="bi bi-cpu"></i>Tecnologia<span>31</span></a>
               <a href="../ramais/default.aspx" class="category-chip"><i class="bi bi-telephone-forward"></i>Ramais<span><i class="bi bi-arrow-right-short"></i></span></a>
               <a href="#manutencao" class="category-chip maintenance-chip"><i class="bi bi-tools"></i>Manuten&ccedil;&atilde;o<span><i class="bi bi-lock-fill"></i></span></a>
-              <button type="button" id="toggleCompactMode" class="category-chip utility-chip" aria-pressed="false"><i class="bi bi-arrows-collapse"></i>Compacto</button>
+              </div>
             </div>
           </div>
         </div>
@@ -102,6 +118,13 @@
             <h2>Nenhum atalho encontrado</h2>
             <p>Tente buscar por outro nome ou limpar os filtros.</p>
           </div>
+          <section class="shortcut-section search-results is-open" id="searchResults" aria-labelledby="searchResultsTitle" hidden>
+            <div class="search-results-header">
+              <h2 id="searchResultsTitle">Resultados da busca</h2>
+              <p id="searchResultsCount" role="status"></p>
+            </div>
+            <div id="searchResultsGrid" class="shortcut-grid"></div>
+          </section>
           <section class="shortcut-section" id="bali" data-section-block="bali">
   <div class="section-heading">
     <div class="section-logo"><img src="resources/imagens/icobalibranco.png" alt="Bali Fiat" loading="lazy"></div>
@@ -127,7 +150,7 @@
     <span class="shortcut-badge">Operação</span>
     <h3>APP/VENDAS</h3>
   </div>
-  <a class="shortcut-link" href="http://129.13.144.6/veiculos/Default.aspx" target="_blank" rel="noopener noreferrer" aria-label="Abrir APP/VENDAS">
+  <a class="shortcut-link" href="https://app.bali.com.br/veiculos/Default.aspx" target="_blank" rel="noopener noreferrer" aria-label="Abrir APP/VENDAS">
     <span>Acessar</span><i class="bi bi-box-arrow-up-right"></i>
   </a>
 </article>
@@ -177,7 +200,7 @@
     <span class="shortcut-badge">Operação</span>
     <h3>PATIO BALI</h3>
   </div>
-  <a class="shortcut-link" href="http://app.bali.com.br/veiculos/patio/" target="_blank" rel="noopener noreferrer" aria-label="Abrir PATIO BALI">
+  <a class="shortcut-link" href="https://patio.grupobali.com.br/" target="_blank" rel="noopener noreferrer" aria-label="Abrir PATIO BALI">
     <span>Acessar</span><i class="bi bi-box-arrow-up-right"></i>
   </a>
 </article>
@@ -487,7 +510,7 @@
     <span class="shortcut-badge">Operação</span>
     <h3>APP/VENDAS</h3>
   </div>
-  <a class="shortcut-link" href="http://129.13.144.6/jeep/principal.aspx" target="_blank" rel="noopener noreferrer" aria-label="Abrir APP/VENDAS">
+  <a class="shortcut-link" href="https://app.bali.com.br/jeep/principal.aspx" target="_blank" rel="noopener noreferrer" aria-label="Abrir APP/VENDAS">
     <span>Acessar</span><i class="bi bi-box-arrow-up-right"></i>
   </a>
 </article>
@@ -607,7 +630,7 @@
     <span class="shortcut-badge">Operação</span>
     <h3>PATIO JEEP</h3>
   </div>
-  <a class="shortcut-link" href="http://129.13.144.6/veiculos/patiojeep/login.aspx" target="_blank" rel="noopener noreferrer" aria-label="Abrir PATIO JEEP">
+  <a class="shortcut-link" href="https://patio.grupobali.com.br/" target="_blank" rel="noopener noreferrer" aria-label="Abrir PATIO JEEP">
     <span>Acessar</span><i class="bi bi-box-arrow-up-right"></i>
   </a>
 </article>
@@ -707,7 +730,7 @@
     <span class="shortcut-badge">Operação</span>
     <h3>APP/VENDAS</h3>
   </div>
-  <a class="shortcut-link" href="http://129.13.144.6/byd/principal.aspx" target="_blank" rel="noopener noreferrer" aria-label="Abrir APP/VENDAS">
+  <a class="shortcut-link" href="https://app.bali.com.br/byd/principal.aspx" target="_blank" rel="noopener noreferrer" aria-label="Abrir APP/VENDAS">
     <span>Acessar</span><i class="bi bi-box-arrow-up-right"></i>
   </a>
 </article>
@@ -1339,7 +1362,6 @@
                       <div>
                         <h3>Aviso da Intranet</h3>
                         <p id="noticeConfigSummary">Carregando configura&ccedil;&atilde;o do aviso...</p>
-                        <p class="maintenance-order-help">Troque a imagem exibida no bot&atilde;o lateral e defina se o aviso deve abrir automaticamente.</p>
                       </div>
                     </div>
                     <form id="noticeMaintenanceForm" class="maintenance-notice-form" autocomplete="off">
@@ -1355,8 +1377,14 @@
                           <input id="noticeAutoOpen" type="checkbox">
                           <span>Abrir automaticamente ao acessar a Intranet</span>
                         </label>
+                        <div class="form-field">
+                          <label for="noticeExpiresOn">Exibir at&eacute; (opcional)</label>
+                          <input id="noticeExpiresOn" type="date" aria-describedby="noticeExpiryHelp">
+                          <small id="noticeExpiryHelp">Vale at&eacute; o fim do dia, no hor&aacute;rio de Bras&iacute;lia. Vazio: sem expira&ccedil;&atilde;o.</small>
+                        </div>
                         <div class="maintenance-form-actions">
                           <button type="submit"><i class="bi bi-check2-circle"></i> Salvar aviso</button>
+                          <button type="button" id="noticeOpenPreview" class="secondary"><i class="bi bi-eye"></i> Ver pr&eacute;via</button>
                           <button type="button" id="noticeResetPreview" class="secondary"><i class="bi bi-arrow-counterclockwise"></i> Recarregar</button>
                         </div>
                         <p id="noticeMaintenanceStatus" class="maintenance-status" aria-live="polite"></p>
@@ -1404,16 +1432,11 @@
     </main>
   </div>
 
-  <button class="support-fab" type="button" data-bs-toggle="modal" data-bs-target="#noticeModal" aria-label="Abrir aviso importante">
-    <i class="bi bi-megaphone-fill"></i>
-    <span>Aviso</span>
-  </button>
-
   <div class="modal fade" id="noticeModal" tabindex="-1" aria-labelledby="noticeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-xl">
       <div class="modal-content notice-content">
         <div class="modal-header">
-          <h2 class="modal-title fs-5" id="noticeModalLabel"><i class="bi bi-info-circle-fill"></i> Aviso importante</h2>
+          <h2 class="modal-title fs-5" id="noticeModalLabel"><i class="bi bi-info-circle-fill" aria-hidden="true"></i> <span id="noticeModalTitle">Aviso importante</span></h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
         </div>
         <div class="modal-body">
@@ -1425,6 +1448,6 @@
 
   <script src="resources/js/bootstrap.bundle.min.js" defer></script>
   <script src="../js/bootstrap-icons-list.js?v=20260701-intranet-icons" defer></script>
-  <script src="resources/js/index.js?v=20260717-aviso-autoopen03" defer></script>
+  <script src="resources/js/index.js?v=20261207-busca-avisos" defer></script>
 </body>
 </html>

@@ -40,11 +40,61 @@ const SECTION_CONFIG = {
   tecnologia: { label: 'Tecnologia' }
 };
 
+const TITULOS_CATALOGO = {
+  'app-vendas': 'App de Vendas',
+  'app/vendas': 'App de Vendas',
+  'app via nuvem': 'Via Nuvem',
+  'vianuvem': 'Via Nuvem',
+  'dealer net workflow': 'Dealernet Workflow',
+  'dealernet workflow': 'Dealernet Workflow',
+  'documentos grupobali': 'Documentos Grupo Bali',
+  'documentos grupo bali': 'Documentos Grupo Bali',
+  'patio bali': 'Pátio Grupo Bali',
+  'patio jeep': 'Pátio Grupo Bali',
+  'patio byd': 'Pátio Grupo Bali',
+  'e-mail bali': 'E-mail Bali',
+  'gerador de senha': 'Gerador de Senha',
+  'gerador de assinatura': 'Gerador de Assinatura',
+  'informacoes lojas': 'Informações das Lojas',
+  'consulta nfe': 'Consulta NF-e',
+  'qrcode-veiculo': 'QR Code de Veículo',
+  'ci': 'CI · Comunicação Interna',
+  'chamados - ti': 'Chamados de TI',
+  'prospeccao app': 'Prospecção',
+  'prospeccao': 'Prospecção',
+  'zenvia conversion': 'Zenvia Conversion'
+};
+
+const APELIDOS_BUSCA = {
+  'app de vendas': 'app vendas comercial contratos propostas vendedores',
+  'ci comunicacao interna': 'comunicados memorando documento interno',
+  'e mail bali': 'email e-mail webmail correio outlook',
+  'dealernet workflow': 'dealer net erp dms wf',
+  'patio grupo bali': 'estoque localizacao veiculos patio',
+  'qr code de veiculo': 'qrcode consulta carro chassi placa',
+  'chamados de ti': 'suporte helpdesk service desk informatica',
+  'consulta nf e': 'nfe nota fiscal danfe sefaz',
+  'documentos grupo bali': 'grupobali arquivos skybox',
+  'prospeccao': 'leads clientes comercial',
+  'via nuvem': 'vianuvem telefonia',
+  'informacoes das lojas': 'ramais unidades endereco telefone',
+  'zenvia conversion': 'sirena crm whatsapp'
+};
+
+const CAMINHOS_APP_HTTPS = new Set([
+  '/veiculos/default.aspx', '/jeep/principal.aspx', '/byd/principal.aspx',
+  '/veiculos/inflojas.aspx', '/jeep/contagerencial.aspx',
+  '/gerador-senha', '/gerador-senha/', '/gerador-assinatura', '/gerador-assinatura/'
+]);
+
 const searchInput = document.getElementById('shortcutSearch');
 const clearButton = document.getElementById('clearSearch');
 const focusSearchButton = document.getElementById('focusSearch');
 const shortcutLoadStatus = document.getElementById('shortcutLoadStatus');
 const emptyState = document.getElementById('emptyState');
+const searchResults = document.getElementById('searchResults');
+const searchResultsGrid = document.getElementById('searchResultsGrid');
+const searchResultsCount = document.getElementById('searchResultsCount');
 const filterButtons = Array.from(document.querySelectorAll('[data-filter-section]'));
 const compactModeButton = document.getElementById('toggleCompactMode');
 const navbarCollapse = document.getElementById('mainMenu');
@@ -88,6 +138,12 @@ const noticePreviewImage = document.getElementById('noticePreviewImage');
 const noticeMaintenanceForm = document.getElementById('noticeMaintenanceForm');
 const noticeImageFile = document.getElementById('noticeImageFile');
 const noticeAutoOpen = document.getElementById('noticeAutoOpen');
+const noticeExpiresOn = document.getElementById('noticeExpiresOn');
+const noticeBanner = document.getElementById('noticeBanner');
+const noticeBannerDeadline = document.getElementById('noticeBannerDeadline');
+const openCurrentNotice = document.getElementById('openCurrentNotice');
+const noticeOpenPreview = document.getElementById('noticeOpenPreview');
+const noticeModalTitle = document.getElementById('noticeModalTitle');
 const noticeConfigSummary = document.getElementById('noticeConfigSummary');
 const noticeMaintenanceStatus = document.getElementById('noticeMaintenanceStatus');
 const noticeResetPreview = document.getElementById('noticeResetPreview');
@@ -98,7 +154,9 @@ let allSections = [];
 let cards = [];
 let defaultShortcuts = [];
 let shortcuts = [];
-let noticeConfig = { image: DEFAULT_NOTICE_IMAGE, autoOpen: false };
+let noticeConfig = null;
+let noticePreviewUrl = '';
+let noticeModalTrigger = null;
 let filterTimer = 0;
 let maintenanceBusy = false;
 let favoriteShortcuts = new Set();
@@ -113,6 +171,10 @@ function normalizeText(value) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
+}
+
+function searchText(value) {
+  return normalizeText(value).replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 function cloneShortcut(shortcut) {
@@ -145,6 +207,33 @@ function normalizeShortcutUrl(value) {
   if (/^(https?:|mailto:|tel:|\/|\.\.\/|#)/i.test(url)) return url;
   if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(url)) return `https://${url}`;
   return url;
+}
+
+function catalogUrl(value) {
+  const original = normalizeShortcutUrl(value);
+  if (!original || original === '#') return '';
+  try {
+    const url = new URL(original, document.baseURI);
+    if (!['http:', 'https:', 'tel:', 'mailto:'].includes(url.protocol)) return '';
+
+    const appHost = url.hostname === 'app.bali.com.br' || url.hostname === '129.13.144.6';
+    const path = url.pathname.toLowerCase();
+    if (appHost && /^\/veiculos\/patio(?:jeep)?(?:\/(?:login\.aspx|default\.aspx)?)?$/.test(path)) {
+      return 'https://patio.grupobali.com.br/';
+    }
+    if ((appHost && CAMINHOS_APP_HTTPS.has(path)) || url.hostname === 'webmail.bali.com.br' ||
+        (url.hostname === 'www.nfe.fazenda.gov.br' && path === '/portal/principal.aspx')) {
+      url.protocol = 'https:';
+      if (appHost) {
+        url.hostname = 'app.bali.com.br';
+        if (path === '/gerador-senha' || path === '/gerador-assinatura') url.pathname += '/';
+      }
+      return url.href;
+    }
+    return original;
+  } catch (error) {
+    return '';
+  }
 }
 
 function setShortcutLoadStatus(message, type) {
@@ -312,13 +401,31 @@ function writeOpenSections() {
 }
 
 function sanitizeNoticeConfig(raw) {
-  const source = raw || {};
+  if (!raw) return null;
+  const source = raw;
   const autoOpenValue = source.autoOpen;
   const autoOpenText = safeTrim(autoOpenValue).toLowerCase();
   return {
     image: safeTrim(source.image) || DEFAULT_NOTICE_IMAGE,
-    autoOpen: autoOpenValue === true || autoOpenValue === 1 || ['true', '1', 'sim', 'on', 'yes'].includes(autoOpenText)
+    autoOpen: autoOpenValue === true || autoOpenValue === 1 || ['true', '1', 'sim', 'on', 'yes'].includes(autoOpenText),
+    expiresOn: /^\d{4}-\d{2}-\d{2}$/.test(source.expiresOn || '') ? source.expiresOn : ''
   };
+}
+
+function isNoticeActive() {
+  if (!noticeConfig) return false;
+  if (!noticeConfig.expiresOn) return true;
+  const parts = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts().reduce((date, part) => {
+    date[part.type] = part.value;
+    return date;
+  }, {});
+  return [parts.year, parts.month, parts.day].join('-') <= noticeConfig.expiresOn;
+}
+
+function noticeDisplayDate(date) {
+  return (date || '').split('-').reverse().join('/');
 }
 
 function cacheBustUrl(url, shouldBust) {
@@ -353,62 +460,52 @@ function setNoticeStatus(message, type) {
 
 function updateNoticeSummary() {
   if (!noticeConfigSummary) return;
-  noticeConfigSummary.textContent = noticeConfig.autoOpen
-    ? 'O aviso está configurado para abrir automaticamente ao acessar a Intranet.'
-    : 'O aviso aparece somente pelo botão lateral direito.';
+  const active = isNoticeActive();
+  const deadline = noticeConfig ? noticeDisplayDate(noticeConfig.expiresOn) : '';
+  noticeBanner.hidden = !active;
+  noticeBannerDeadline.textContent = deadline ? 'Até ' + deadline : '';
+  noticeConfigSummary.textContent = !noticeConfig
+    ? 'Nenhum aviso carregado.'
+    : !active
+      ? 'Aviso expirado em ' + deadline + '.'
+      : deadline ? 'Aviso ativo até ' + deadline + '.' : 'Aviso ativo sem data de expiração.';
 }
 
 function applyNoticeConfig(config, options = {}) {
   noticeConfig = sanitizeNoticeConfig(config);
-  const imageUrl = cacheBustUrl(noticeConfig.image, Boolean(options.cacheBust));
-
-  setNoticeImageSource(noticeImage, imageUrl);
+  const imageUrl = cacheBustUrl(noticeConfig ? noticeConfig.image : DEFAULT_NOTICE_IMAGE, Boolean(options.cacheBust));
+  clearNoticePreview();
   setNoticeImageSource(noticePreviewImage, imageUrl);
-  if (noticeAutoOpen) noticeAutoOpen.checked = noticeConfig.autoOpen;
+  if (noticeAutoOpen) noticeAutoOpen.checked = Boolean(noticeConfig && noticeConfig.autoOpen);
+  if (noticeExpiresOn) noticeExpiresOn.value = noticeConfig ? noticeConfig.expiresOn : '';
 
   updateNoticeSummary();
 }
 
-function showNoticeModal() {
-  if (!noticeModal) return false;
-
-  if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-    let modalInstance = null;
-
-    if (typeof bootstrap.Modal.getOrCreateInstance === 'function') {
-      modalInstance = bootstrap.Modal.getOrCreateInstance(noticeModal);
-    } else if (typeof bootstrap.Modal.getInstance === 'function') {
-      modalInstance = bootstrap.Modal.getInstance(noticeModal) || new bootstrap.Modal(noticeModal);
-    } else {
-      modalInstance = new bootstrap.Modal(noticeModal);
-    }
-
-    if (modalInstance && typeof modalInstance.show === 'function') {
-      modalInstance.show();
-      return true;
-    }
-  }
-
-  const noticeButton = document.querySelector('[data-bs-target="#noticeModal"], [data-target="#noticeModal"]');
-  if (noticeButton && typeof noticeButton.click === 'function') {
-    noticeButton.click();
-    return noticeModal.classList.contains('show') || document.body.classList.contains('modal-open');
-  }
-
-  return false;
+function clearNoticePreview() {
+  if (!noticePreviewUrl) return;
+  URL.revokeObjectURL(noticePreviewUrl);
+  noticePreviewUrl = '';
 }
 
-function openNoticeAutomatically(attempt = 0) {
-  if (noticeAutoOpenTriggered || !noticeConfig.autoOpen || !noticeModal) return;
+function showNoticeModal(preview = false, trigger = null) {
+  if (!noticeModal || typeof bootstrap === 'undefined' || !bootstrap.Modal) return false;
+  if (!preview && !isNoticeActive()) return false;
+  noticeModalTrigger = trigger;
+  noticeModalTitle.textContent = preview ? 'Prévia do aviso' : 'Aviso importante';
+  const image = noticeConfig ? noticeConfig.image : DEFAULT_NOTICE_IMAGE;
+  setNoticeImageSource(noticeImage, preview ? (noticePreviewUrl || image) : image);
+  const modal = bootstrap.Modal.getInstance(noticeModal) || new bootstrap.Modal(noticeModal);
+  modal.show(trigger);
+  return true;
+}
+
+function openNoticeAutomatically() {
+  if (noticeAutoOpenTriggered || !noticeConfig || !noticeConfig.autoOpen || !isNoticeActive()) return;
 
   window.setTimeout(() => {
     if (showNoticeModal()) {
       noticeAutoOpenTriggered = true;
-      return;
-    }
-
-    if (attempt < 20) {
-      openNoticeAutomatically(attempt + 1);
     }
   }, 300);
 }
@@ -428,7 +525,7 @@ function extractDefaultShortcuts() {
       const link = card.querySelector('.shortcut-link');
       const image = card.querySelector('.shortcut-icon img');
 
-      extracted.push({
+      extracted.push(sanitizeShortcut({
         id: `${sectionName}-${index}-${normalizeText(title).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`,
         section: sectionName,
         title: title,
@@ -436,7 +533,7 @@ function extractDefaultShortcuts() {
         url: link ? safeTrim(link.getAttribute('href')) : '',
         image: image ? safeTrim(image.getAttribute('src')) : '',
         icon: inferIcon(`${title} ${badge} ${link ? link.getAttribute('href') : ''}`)
-      });
+      }, index));
     });
   });
 
@@ -445,12 +542,16 @@ function extractDefaultShortcuts() {
 
 function sanitizeShortcut(raw, index) {
   const section = SECTION_CONFIG[raw.section] ? raw.section : 'bali';
+  const title = safeTrim(raw.title);
+  const titleKey = normalizeText(title);
   return {
     id: safeTrim(raw.id) || `atalho-importado-${index}`,
     section: section,
-    title: safeTrim(raw.title) || 'Novo atalho',
+    title: Object.prototype.hasOwnProperty.call(TITULOS_CATALOGO, titleKey)
+      ? TITULOS_CATALOGO[titleKey]
+      : title || 'Novo atalho',
     badge: safeTrim(raw.badge) || 'Atalho',
-    url: safeTrim(raw.url),
+    url: catalogUrl(raw.url),
     image: safeTrim(raw.image),
     icon: sanitizeIcon(raw.icon) || inferIcon(`${raw.title} ${raw.badge} ${raw.url}`)
   };
@@ -507,12 +608,13 @@ async function saveNoticeConfig(event) {
   formData.append('mode', 'notice');
   formData.append('password', MAINTENANCE_PASSWORD);
   formData.append('autoOpen', noticeAutoOpen && noticeAutoOpen.checked ? 'true' : 'false');
+  formData.append('expiresOn', noticeExpiresOn.value);
   if (file) formData.append('noticeImageFile', file);
 
   setNoticeStatus('Salvando aviso...', '');
 
   try {
-    const response = await fetch(SHORTCUTS_API, {
+    const response = await fetchWithTimeout(SHORTCUTS_API, {
       method: 'POST',
       credentials: 'same-origin',
       body: formData
@@ -520,14 +622,11 @@ async function saveNoticeConfig(event) {
 
     const payload = await response.json().catch(() => ({}));
 
-    if (!response.ok || payload.ok === false) {
+    if (!response.ok || !payload.ok || !payload.notice) {
       throw new Error(payload.message || 'Falha ao salvar aviso.');
     }
 
-    applyNoticeConfig(payload.notice || {
-      image: noticeConfig.image,
-      autoOpen: noticeAutoOpen && noticeAutoOpen.checked
-    }, { cacheBust: true });
+    applyNoticeConfig(payload.notice, { cacheBust: true });
 
     if (noticeImageFile) noticeImageFile.value = '';
     writeShortcutCache(shortcuts, noticeConfig);
@@ -608,6 +707,7 @@ function setSectionOpen(section, isOpen, options = {}) {
   }
   if (grid) {
     grid.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    if (section.hasAttribute('data-section-block')) grid.inert = !isOpen;
   }
   if (options.persist && !restoringSections) {
     writeOpenSections();
@@ -634,15 +734,13 @@ function setClearButtonState() {
   clearButton.classList.toggle('is-hidden', searchInput.value.length === 0);
 }
 
-function buildShortcutCard(shortcut) {
+function buildShortcutCard(shortcut, labels = []) {
   const article = document.createElement('article');
-  article.className = 'shortcut-card';
+  article.className = 'shortcut-card shortcut-card-direct';
   article.dataset.id = shortcut.id;
   article.dataset.section = shortcut.section;
   article.dataset.title = normalizeText(shortcut.title);
   article.dataset.badge = normalizeText(shortcut.badge);
-  const sectionLabel = SECTION_CONFIG[shortcut.section] ? SECTION_CONFIG[shortcut.section].label : shortcut.section;
-  article.dataset.search = normalizeText(`${shortcut.title} ${shortcut.badge} ${shortcut.section} ${sectionLabel} ${shortcut.url} ${shortcut.icon}`);
   article.classList.toggle('is-favorite', favoriteShortcuts.has(shortcut.id));
 
   const icon = document.createElement('div');
@@ -687,33 +785,41 @@ function buildShortcutCard(shortcut) {
 
   content.appendChild(badge);
   content.appendChild(title);
+  if (labels.length) {
+    const marcas = document.createElement('span');
+    marcas.className = 'shortcut-brands';
+    marcas.textContent = labels.join(' · ');
+    content.appendChild(marcas);
+  }
 
-  const link = document.createElement('a');
-  link.className = shortcut.url ? 'shortcut-link' : 'shortcut-link disabled';
-  link.href = shortcut.url || '#';
+  const link = document.createElement(shortcut.url ? 'a' : 'div');
+  link.className = shortcut.url ? 'shortcut-entry' : 'shortcut-entry is-unavailable';
   if (shortcut.url) {
+    link.href = shortcut.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-  } else {
-    link.setAttribute('aria-disabled', 'true');
   }
-  link.setAttribute('aria-label', `Abrir ${shortcut.title}`);
+  link.appendChild(icon);
+  link.appendChild(content);
 
-  const label = document.createElement('span');
-  label.textContent = shortcut.url ? 'Acessar' : 'Sem link';
-  const linkIcon = document.createElement('i');
-  linkIcon.className = 'bi bi-box-arrow-up-right';
-
-  link.appendChild(label);
-  link.appendChild(linkIcon);
   if (shortcut.url) {
+    const linkIcon = document.createElement('i');
+    linkIcon.className = 'bi bi-box-arrow-up-right shortcut-external';
+    linkIcon.setAttribute('aria-hidden', 'true');
+    link.appendChild(linkIcon);
     link.addEventListener('click', () => rememberRecentShortcut(shortcut.id));
+    link.addEventListener('auxclick', (event) => {
+      if (event.button === 1) rememberRecentShortcut(shortcut.id);
+    });
+  } else {
+    const unavailable = document.createElement('small');
+    unavailable.className = 'shortcut-brands';
+    unavailable.textContent = 'Sem link';
+    content.appendChild(unavailable);
   }
 
-  article.appendChild(icon);
-  article.appendChild(content);
-  article.appendChild(favoriteButton);
   article.appendChild(link);
+  article.appendChild(favoriteButton);
 
   return article;
 }
@@ -754,12 +860,6 @@ function updateSectionCounts() {
   });
 }
 
-function bindDisabledLinks() {
-  document.querySelectorAll('.shortcut-link.disabled').forEach((link) => {
-    link.addEventListener('click', (event) => event.preventDefault());
-  });
-}
-
 function pruneFavoriteShortcuts() {
   const validIds = new Set(shortcuts.map((shortcut) => shortcut.id));
   const previousSize = favoriteShortcuts.size;
@@ -795,6 +895,9 @@ function toggleFavorite(id) {
 
   writeFavoriteShortcuts();
   renderShortcuts();
+  const focusTarget = Array.from(document.querySelectorAll('.shortcut-card')).find((card) =>
+    card.dataset.id === id && !card.closest('[hidden], .is-hidden') && card.closest('.is-open'));
+  if (focusTarget) focusTarget.querySelector('.shortcut-favorite').focus();
 }
 
 function renderShortcuts() {
@@ -812,39 +915,82 @@ function renderShortcuts() {
       .forEach((shortcut) => grid.appendChild(buildShortcutCard(shortcut)));
   });
 
-  cards = Array.from(document.querySelectorAll('.shortcut-card'));
-  bindDisabledLinks();
+  cards = Array.from(document.querySelectorAll('[data-section-block] .shortcut-card'));
   updateDashboardTotals();
   applyFilters();
   renderMaintenanceList();
 }
 
-function applyFilters() {
-  const term = normalizeText(searchInput ? searchInput.value : '');
-  let visibleCards = 0;
+function matchesShortcutSearch(shortcut, tokens) {
+  const title = searchText(shortcut.title);
+  const section = SECTION_CONFIG[shortcut.section].label;
+  const index = searchText([title, section, shortcut.badge, shortcut.url, APELIDOS_BUSCA[title]].join(' '));
+  const words = ' ' + index + ' ';
+  return tokens.every((token) => token.length <= 2
+    ? words.includes(' ' + token + ' ')
+    : index.includes(token));
+}
 
-  cards.forEach((card) => {
-    const haystack = card.dataset.search || normalizeText(`${card.dataset.title} ${card.dataset.badge} ${card.dataset.section} ${card.textContent}`);
-    const matchesText = !term || haystack.includes(term);
-    const matchesSection = activeSection === 'all'
-      || (activeSection === 'favorites' && favoriteShortcuts.has(card.dataset.id))
-      || (activeSection === 'recent' && recentShortcuts.includes(card.dataset.id))
-      || card.dataset.section === activeSection;
-    const visible = matchesText && matchesSection;
+function shortcutDestinationKey(shortcut) {
+  if (!shortcut.url) return shortcut.id;
+  const url = new URL(shortcut.url, document.baseURI);
+  if (url.origin === window.location.origin && /\.aspx$/i.test(url.pathname)) {
+    url.pathname = url.pathname.toLowerCase();
+  }
+  return url.href;
+}
 
-    card.classList.toggle('is-hidden', !visible);
-    if (visible) visibleCards += 1;
+function renderSearchResults(term) {
+  const tokens = term.split(' ');
+  const groups = new Map();
+  shortcuts.forEach((shortcut) => {
+    const key = shortcutDestinationKey(shortcut);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(shortcut);
   });
 
+  const results = [];
+  groups.forEach((items) => {
+    const matching = items.filter((shortcut) => matchesShortcutSearch(shortcut, tokens));
+    if (!matching.length) return;
+    const title = searchText(matching[0].title);
+    const score = (title === term ? 4 : 0) + (tokens.every((token) => title.includes(token)) ? 2 : 0);
+    const shortcut = matching.find((item) => favoriteShortcuts.has(item.id)) || matching[0];
+    const labels = Array.from(new Set(items.map((item) => SECTION_CONFIG[item.section].label)));
+    results.push({ shortcut, labels, score });
+  });
+  results.sort((a, b) => b.score - a.score);
+  searchResultsGrid.replaceChildren(...results.map(({shortcut, labels}) => buildShortcutCard(shortcut, labels)));
+  searchResultsCount.textContent = results.length === 1 ? '1 resultado' : `${results.length} resultados`;
+  searchResults.hidden = results.length === 0;
+  return results.length;
+}
+
+function applyFilters() {
+  const term = searchText(searchInput ? searchInput.value : '');
+  const globalSearch = Boolean(term && activeSection === 'all');
+  const tokens = term ? term.split(' ') : [];
+  const matches = new Set((globalSearch ? [] : shortcuts).filter((shortcut) => {
+    if (activeSection === 'favorites' && !favoriteShortcuts.has(shortcut.id)) return false;
+    if (activeSection === 'recent' && !recentShortcuts.includes(shortcut.id)) return false;
+    if (SECTION_CONFIG[activeSection] && shortcut.section !== activeSection) return false;
+    return !term || matchesShortcutSearch(shortcut, tokens);
+  }).map((shortcut) => shortcut.id));
+
+  cards.forEach((card) => {
+    card.classList.toggle('is-hidden', !matches.has(card.dataset.id));
+  });
   sections.forEach((section) => {
     const hasVisibleCard = Boolean(section.querySelector('.shortcut-card:not(.is-hidden)'));
-    section.classList.toggle('is-hidden', !hasVisibleCard);
-    if (hasVisibleCard && (term || activeSection !== 'all')) {
+    section.classList.toggle('is-hidden', globalSearch || !hasVisibleCard);
+    if (!globalSearch && hasVisibleCard && (term || activeSection !== 'all')) {
       setSectionOpen(section, true);
     }
   });
 
-  updateEmptyState(visibleCards, term);
+  searchResults.hidden = true;
+  searchResultsGrid.replaceChildren();
+  updateEmptyState(globalSearch ? renderSearchResults(term) : matches.size, term);
 
   updateSectionCounts();
   setClearButtonState();
@@ -914,6 +1060,7 @@ function initializeSectionToggles() {
     if (grid && grid.id) {
       heading.setAttribute('aria-controls', grid.id);
       grid.setAttribute('aria-hidden', 'true');
+      if (section.hasAttribute('data-section-block')) grid.inert = true;
     }
 
     heading.addEventListener('click', () => {
@@ -1306,7 +1453,7 @@ async function handleMaintenanceSubmit(event) {
     section: maintenanceShortcutSection.value,
     title: safeTrim(maintenanceTitle.value),
     badge: safeTrim(maintenanceBadge.value) || 'Atalho',
-    url: normalizeShortcutUrl(maintenanceUrl.value),
+    url: catalogUrl(maintenanceUrl.value),
     image: safeTrim(maintenanceImage.value),
     icon: sanitizeIcon(maintenanceIcon ? maintenanceIcon.value : '') || inferIcon(`${maintenanceTitle.value} ${maintenanceBadge.value} ${maintenanceUrl.value}`)
   };
@@ -1625,11 +1772,24 @@ function initializeMaintenance() {
     noticeMaintenanceForm.addEventListener('submit', saveNoticeConfig);
   }
 
+  openCurrentNotice.addEventListener('click', () => {
+    if (!showNoticeModal(false, openCurrentNotice)) updateNoticeSummary();
+  });
+  noticeOpenPreview.addEventListener('click', () => showNoticeModal(true, noticeOpenPreview));
+  noticeModal.addEventListener('hidden.bs.modal', () => {
+    if (noticeModalTrigger) noticeModalTrigger.focus();
+    noticeModalTrigger = null;
+  });
+  window.addEventListener('focus', updateNoticeSummary);
+  window.setInterval(updateNoticeSummary, 60000);
+
   if (noticeImageFile) {
     noticeImageFile.addEventListener('change', () => {
+      clearNoticePreview();
+      const savedImage = noticeConfig ? noticeConfig.image : DEFAULT_NOTICE_IMAGE;
       const file = noticeImageFile.files ? noticeImageFile.files[0] : null;
       if (!file) {
-        setNoticeImageSource(noticePreviewImage, noticeConfig.image);
+        setNoticeImageSource(noticePreviewImage, savedImage);
         setNoticeStatus('', '');
         return;
       }
@@ -1637,18 +1797,19 @@ function initializeMaintenance() {
       if (file.size > NOTICE_FILE_LIMIT) {
         setNoticeStatus('Imagem muito grande. Use um arquivo de até 8 MB.', 'error');
         noticeImageFile.value = '';
-        setNoticeImageSource(noticePreviewImage, noticeConfig.image);
+        setNoticeImageSource(noticePreviewImage, savedImage);
         return;
       }
 
       if (!isNoticeFileAllowed(file)) {
         setNoticeStatus('Use apenas imagens JPG, PNG, GIF ou WEBP.', 'error');
         noticeImageFile.value = '';
-        setNoticeImageSource(noticePreviewImage, noticeConfig.image);
+        setNoticeImageSource(noticePreviewImage, savedImage);
         return;
       }
 
-      setNoticeImageSource(noticePreviewImage, URL.createObjectURL(file));
+      noticePreviewUrl = URL.createObjectURL(file);
+      setNoticeImageSource(noticePreviewImage, noticePreviewUrl);
       setNoticeStatus('Prévia carregada. Clique em salvar aviso para gravar.', '');
     });
   }
@@ -1693,7 +1854,13 @@ if (focusSearchButton) {
 filterButtons.forEach((button) => {
   button.addEventListener('click', (event) => {
     activeSection = button.dataset.filterSection;
-    filterButtons.forEach((item) => item.classList.toggle('active', item === button));
+    filterButtons.forEach((item) => {
+      const active = item.dataset.filterSection === activeSection;
+      item.classList.toggle('active', active);
+      if (item.matches('button')) item.setAttribute('aria-pressed', String(active));
+      else if (active) item.setAttribute('aria-current', 'true');
+      else item.removeAttribute('aria-current');
+    });
     applyFilters();
     closeMobileMenu();
 
@@ -1702,6 +1869,16 @@ filterButtons.forEach((button) => {
       const toolbar = document.getElementById('atalhos');
       if (toolbar) toolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  });
+});
+
+document.querySelectorAll('#mainMenu a[href^="#"]').forEach((link) => {
+  const section = link.getAttribute('href').slice(1);
+  const filter = filterButtons.find((button) => button.dataset.filterSection === section);
+  if (!filter) return;
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    filter.click();
   });
 });
 
