@@ -6,13 +6,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Comunica&ccedil;&atilde;o Interna - CI</title>
-    <link href="ci.css?v=20260627-ci-auditoria01" rel="stylesheet" />
+    <link href="ci.css?v=20261207-ci-consulta" rel="stylesheet" />
 </head>
 <body class="ci-page">
     <form id="form1" runat="server" autocomplete="off">
         <a class="skip-link" href="#conteudo">Ir para o conte&uacute;do</a>
         <div class="app-shell">
-            <aside class="sidebar">
+            <aside class="sidebar workspace-sidebar">
                 <a class="brand" href="default.aspx">
                     <span class="brand-mark">CI</span>
                     <span>
@@ -32,24 +32,14 @@
             </aside>
 
             <main class="content" id="conteudo" tabindex="-1">
-                <header class="hero">
-                    <div>
-                        <span class="eyebrow">Documento interno</span>
-                        <h1>Comunica&ccedil;&atilde;o Interna</h1>
-                        <p>Cadastre, consulte e imprima comunica&ccedil;&otilde;es internas padronizadas por marca.</p>
-                    </div>
-                    <div class="hero-side">
-                        <div class="session-card" aria-label="Usu&aacute;rio logado">
-                            <span>Usu&aacute;rio</span>
+                <header class="workspace-header">
+                    <h1>Comunica&ccedil;&atilde;o Interna</h1>
+                    <div class="workspace-header-actions">
+                        <div class="workspace-user" aria-label="Usu&aacute;rio logado">
                             <strong><asp:Literal ID="litUsuarioSessao" runat="server" Text="-"></asp:Literal></strong>
                             <small>C&oacute;digo: <asp:Literal ID="litCodigoSessao" runat="server" Text="-"></asp:Literal></small>
                         </div>
-                        <div class="brand-strip" aria-label="Marcas atendidas">
-                            <span class="brand-chip fiat"><img src="../img/logobali.png" alt="Bali Fiat" /></span>
-                            <span class="brand-chip jeep"><img src="../img/logojeep.png" alt="Bali Jeep" /></span>
-                            <span class="brand-chip byd"><img src="../img/bydbranco.png" alt="Bali BYD" /></span>
-                        </div>
-                        <a class="primary-link" href="default.aspx?view=nova">Criar CI</a>
+                        <a class="primary-link workspace-new-ci" href="default.aspx?view=nova">Nova CI</a>
                     </div>
                 </header>
 
@@ -58,7 +48,10 @@
                 </asp:Panel>
                 <asp:HiddenField ID="hfSenhaEdicao" runat="server" />
 
-                <asp:Panel ID="pnlResumoBi" runat="server" CssClass="summary-grid">
+                <asp:Panel ID="pnlResumoBi" runat="server" CssClass="panel bi-overview-panel">
+                    <details class="workspace-disclosure">
+                    <summary>Totais gerais da CI</summary>
+                    <div class="summary-grid">
                     <article>
                         <span>Total de CIs</span>
                         <strong><asp:Literal ID="litTotal" runat="server" Text="0"></asp:Literal></strong>
@@ -99,6 +92,8 @@
                         <span>BYD ativas</span>
                         <strong><asp:Literal ID="litByd" runat="server" Text="0"></asp:Literal></strong>
                     </article>
+                    </div>
+                    </details>
                 </asp:Panel>
 
                 <asp:Panel ID="pnlBi" runat="server" CssClass="panel bi-panel">
@@ -128,7 +123,7 @@
                         <asp:Button ID="btnExportarBi" runat="server" Text="Exportar BI" CssClass="secondary-button" OnClick="btnExportarBi_Click" />
                     </div>
                     <section class="summary-grid bi-summary">
-                        <article><span>Total</span><strong><asp:Literal ID="litBiTotal" runat="server" Text="0"></asp:Literal></strong></article>
+                        <article><span>Total no per&iacute;odo</span><strong><asp:Literal ID="litBiTotal" runat="server" Text="0"></asp:Literal></strong></article>
                         <article><span>Emitidas</span><strong><asp:Literal ID="litBiEmitidas" runat="server" Text="0"></asp:Literal></strong></article>
                         <article><span>Rascunhos</span><strong><asp:Literal ID="litBiRascunhos" runat="server" Text="0"></asp:Literal></strong></article>
                         <article><span>Revisadas</span><strong><asp:Literal ID="litBiRevisadas" runat="server" Text="0"></asp:Literal></strong></article>
@@ -201,8 +196,7 @@
                                 <div class="notes-filter-actions">
                                     <asp:Button ID="btnFiltrarAnotacoes" runat="server" Text="Filtrar" CssClass="primary-button" OnClick="btnFiltrarAnotacoes_Click" />
                                     <asp:Button ID="btnLimparAnotacoes" runat="server" Text="Limpar" CssClass="secondary-button" OnClick="btnLimparAnotacoes_Click" />
-                                    <button type="button" class="secondary-button" onclick="filtrarFavoritasAnotacoesCI(true)">Somente favoritas</button>
-                                    <button type="button" class="secondary-button" onclick="filtrarFavoritasAnotacoesCI(false)">Mostrar todas</button>
+                                    <label class="checkbox-row"><input type="checkbox" onchange="filtrarFavoritasAnotacoesCI(this.checked)" /> Somente favoritas</label>
                                 </div>
                             </div>
                             <div class="table-wrap">
@@ -211,11 +205,18 @@
                                         <asp:BoundField DataField="titulo" HeaderText="Nome" />
                                         <asp:TemplateField HeaderText="A&ccedil;&otilde;es">
                                             <ItemTemplate>
-                                                <asp:LinkButton ID="lnkAbrirAnotacao" runat="server" CssClass="table-action" CommandName="AbrirAnotacao" CommandArgument='<%# Eval("id_anotacao") %>'>Abrir</asp:LinkButton>
+                                                <div class="consultation-row-actions">
                                                 <asp:LinkButton ID="lnkUsarAnotacao" runat="server" CssClass="table-action" CommandName="UsarAnotacaoCI" CommandArgument='<%# Eval("id_anotacao") %>'>Usar na CI</asp:LinkButton>
+                                                <details class="consultation-actions">
+                                                <summary class="table-action">Mais a&ccedil;&otilde;es</summary>
+                                                <div class="consultation-action-list">
+                                                <asp:LinkButton ID="lnkAbrirAnotacao" runat="server" CssClass="table-action" CommandName="AbrirAnotacao" CommandArgument='<%# Eval("id_anotacao") %>'>Abrir</asp:LinkButton>
                                                 <asp:LinkButton ID="lnkDuplicarAnotacao" runat="server" CssClass="table-action subtle-action" CommandName="DuplicarAnotacao" CommandArgument='<%# Eval("id_anotacao") %>'>Duplicar</asp:LinkButton>
                                                 <asp:LinkButton ID="lnkFavoritarAnotacao" runat="server" CssClass="table-action subtle-action" CommandName="FavoritarAnotacao" CommandArgument='<%# Eval("id_anotacao") %>'>Favorito</asp:LinkButton>
                                                 <asp:LinkButton ID="lnkExcluirAnotacao" runat="server" CssClass="table-action danger" CommandName="ExcluirAnotacao" CommandArgument='<%# Eval("id_anotacao") %>' OnClientClick="return confirm('Deseja excluir esta anota&ccedil;&atilde;o?');">Excluir</asp:LinkButton>
+                                                </div>
+                                                </details>
+                                                </div>
                                             </ItemTemplate>
                                         </asp:TemplateField>
                                         <asp:BoundField DataField="categoria" HeaderText="Categoria" />
@@ -226,9 +227,11 @@
                                     </Columns>
                                 </asp:GridView>
                             </div>
+                            <p id="ciSemFavoritas" class="panel-subtitle" role="status" hidden>Nenhuma anota&ccedil;&atilde;o favorita para os filtros atuais.</p>
                         </section>
 
-                        <section class="notes-editor">
+                        <details id="editorAnotacao" runat="server" class="notes-editor workspace-disclosure">
+                            <summary>Editor de anota&ccedil;&atilde;o</summary>
                             <asp:HiddenField ID="hfAnotacaoId" runat="server" />
                             <div class="notes-editor-header">
                                 <div>
@@ -260,38 +263,28 @@
                                 <asp:Button ID="btnCancelarAnotacao" runat="server" Text="Limpar bloco" CssClass="secondary-button" OnClick="btnNovaAnotacao_Click" />
                                 <asp:Literal ID="litAnotacaoUso" runat="server"></asp:Literal>
                             </div>
-                        </section>
+                        </details>
                     </div>
                 </asp:Panel>
 
-                <asp:Panel ID="pnlConsulta" runat="server" CssClass="panel">
+                <asp:Panel ID="pnlConsulta" runat="server" CssClass="panel consultation-panel">
                     <div class="panel-header">
                         <div>
-                            <span class="eyebrow">Consulta</span>
-                            <h2>Localizar CIs</h2>
-                            <p class="panel-subtitle"><asp:Literal ID="litResultadoConsulta" runat="server" Text="Use os filtros para localizar documentos internos."></asp:Literal></p>
+                            <h2>Consultar CIs</h2>
                         </div>
                         <div class="panel-tools">
-                            <label class="compact-label">Linhas
-                                <asp:DropDownList ID="ddlPageSize" runat="server" CssClass="select-field compact-select" AutoPostBack="true" OnSelectedIndexChanged="ddlPageSize_SelectedIndexChanged">
-                                    <asp:ListItem Value="12">12</asp:ListItem>
-                                    <asp:ListItem Value="25">25</asp:ListItem>
-                                    <asp:ListItem Value="50">50</asp:ListItem>
-                                </asp:DropDownList>
-                            </label>
                             <asp:Button ID="btnExportar" runat="server" Text="Exportar CSV" CssClass="secondary-button" OnClick="btnExportar_Click" />
-                            <asp:Button ID="btnLimpar" runat="server" Text="Limpar filtros" CssClass="secondary-button" OnClick="btnLimpar_Click" />
                         </div>
                     </div>
 
-                    <div class="quick-open">
-                        <label>Ir direto para uma CI
-                            <asp:TextBox ID="txtCodigoRapido" runat="server" CssClass="text-field" MaxLength="60" placeholder="Ex.: CI-2026-0010, 2026-0010 ou 10"></asp:TextBox>
+                    <div class="consultation-filters">
+                    <div class="consultation-search">
+                        <label>Buscar CI
+                            <asp:TextBox ID="txtBusca" runat="server" CssClass="text-field" MaxLength="160" placeholder="C&oacute;digo, assunto ou destinat&aacute;rio" autocomplete="new-password" spellcheck="false" data-ci-no-autofill="true" data-lpignore="true" data-1p-ignore="true"></asp:TextBox>
                         </label>
-                        <asp:Button ID="btnAbrirCodigoRapido" runat="server" Text="Abrir CI" CssClass="primary-button" OnClick="btnAbrirCodigoRapido_Click" />
+                        <asp:Button ID="btnFiltrar" runat="server" Text="Buscar" CssClass="primary-button" OnClick="btnFiltrar_Click" />
                     </div>
-
-                    <div class="filter-grid">
+                    <div class="filter-grid consultation-basic-filters">
                         <label>Data inicial
                             <asp:TextBox ID="txtFiltroInicio" runat="server" CssClass="text-field" TextMode="Date"></asp:TextBox>
                         </label>
@@ -308,13 +301,27 @@
                         </label>
                         <label>Status
                             <asp:DropDownList ID="ddlFiltroStatus" runat="server" CssClass="select-field">
-                                <asp:ListItem Value="">Todos</asp:ListItem>
+                                <asp:ListItem Value="">Ativas</asp:ListItem>
+                                <asp:ListItem Value="Todas">Todos os status</asp:ListItem>
                                 <asp:ListItem>Rascunho</asp:ListItem>
                                 <asp:ListItem>Emitida</asp:ListItem>
                                 <asp:ListItem>Revisada</asp:ListItem>
                                 <asp:ListItem>Cancelada</asp:ListItem>
                             </asp:DropDownList>
                         </label>
+                    </div>
+                    <div class="consultation-filter-footer">
+                        <div class="filter-shortcuts" aria-label="Filtros r&aacute;pidos">
+                            <button type="button" onclick="aplicarPeriodoCI('hoje')">Hoje</button>
+                            <button type="button" onclick="aplicarPeriodoCI('mes')">Este m&ecirc;s</button>
+                            <button type="button" onclick="aplicarPeriodoCI('30')">&Uacute;ltimos 30 dias</button>
+                            <button type="button" onclick="filtrarMinhasCIs()">Minhas CIs</button>
+                        </div>
+                        <asp:Button ID="btnLimpar" runat="server" Text="Limpar filtros" CssClass="secondary-button consultation-reset" OnClick="btnLimpar_Click" />
+                    </div>
+                    <details id="filtrosAvancadosConsulta" runat="server" class="consultation-advanced">
+                        <summary>Mais filtros</summary>
+                        <div class="filter-grid consultation-advanced-grid">
                         <label>Categoria
                             <asp:DropDownList ID="ddlFiltroCategoria" runat="server" CssClass="select-field">
                                 <asp:ListItem Value="">Todas</asp:ListItem>
@@ -343,51 +350,58 @@
                         <label>Criado por
                             <asp:TextBox ID="txtFiltroCriadoPor" runat="server" CssClass="text-field" MaxLength="160" placeholder="Respons&aacute;vel pelo cadastro"></asp:TextBox>
                         </label>
-                        <label>Busca
-                            <asp:TextBox ID="txtBusca" runat="server" CssClass="text-field" MaxLength="160" placeholder="Assunto, &aacute;rea, destinat&aacute;rio ou texto" autocomplete="new-password" spellcheck="false" data-ci-no-autofill="true" data-lpignore="true" data-1p-ignore="true"></asp:TextBox>
-                        </label>
-                        <label class="checkbox-row">
-                            <asp:CheckBox ID="chkSomenteAtivas" runat="server" Checked="true" />
-                            Somente ativas
-                        </label>
-                        <asp:Button ID="btnFiltrar" runat="server" Text="Filtrar" CssClass="primary-button" OnClick="btnFiltrar_Click" />
+                        </div>
+                    </details>
                     </div>
-                    <div class="filter-shortcuts" aria-label="Atalhos de per&iacute;odo">
-                        <button type="button" onclick="aplicarPeriodoCI('mes')">Este m&ecirc;s</button>
-                        <button type="button" onclick="aplicarPeriodoCI('30')">&Uacute;ltimos 30 dias</button>
-                        <button type="button" onclick="aplicarPeriodoCI('hoje')">Hoje</button>
-                        <button type="button" onclick="aplicarFiltroRapidoCI('emitidas')">Emitidas</button>
-                        <button type="button" onclick="aplicarFiltroRapidoCI('minhas')">Minhas CIs</button>
-                        <button type="button" onclick="aplicarFiltroRapidoCI('canceladas')">Canceladas</button>
-                        <button type="button" onclick="aplicarFiltroRapidoCI('rascunhos')">Rascunhos</button>
-                        <button type="button" onclick="aplicarFiltroRapidoCI('fiat')">Fiat</button>
-                        <button type="button" onclick="aplicarFiltroRapidoCI('jeep')">Jeep</button>
-                        <button type="button" onclick="aplicarFiltroRapidoCI('byd')">BYD</button>
-                        <button type="button" onclick="aplicarPeriodoCI('limpar')">Limpar per&iacute;odo</button>
-                    </div>
-                    <asp:Literal ID="litResumoStatusConsulta" runat="server"></asp:Literal>
 
-                    <div class="table-wrap">
-                        <asp:GridView ID="gvCis" runat="server" CssClass="ci-table" AutoGenerateColumns="false" EmptyDataText="Nenhuma CI encontrada." AllowPaging="false" AllowSorting="true" PageSize="12" OnPageIndexChanging="gvCis_PageIndexChanging" OnSorting="gvCis_Sorting" OnRowCommand="gvCis_RowCommand" OnRowDataBound="gvCis_RowDataBound">
+                    <div class="consultation-results">
+                        <p class="panel-subtitle" role="status"><asp:Literal ID="litResultadoConsulta" runat="server"></asp:Literal></p>
+                        <label class="compact-label">Linhas por p&aacute;gina
+                            <asp:DropDownList ID="ddlPageSize" runat="server" CssClass="select-field compact-select" AutoPostBack="true" OnSelectedIndexChanged="ddlPageSize_SelectedIndexChanged">
+                                <asp:ListItem Value="12">12</asp:ListItem>
+                                <asp:ListItem Value="25">25</asp:ListItem>
+                                <asp:ListItem Value="50">50</asp:ListItem>
+                            </asp:DropDownList>
+                        </label>
+                    </div>
+                    <div class="table-wrap consultation-table-wrap">
+                        <asp:GridView ID="gvCis" runat="server" CssClass="ci-table consultation-table" AutoGenerateColumns="false" EmptyDataText="Nenhuma CI encontrada." AllowPaging="false" AllowSorting="true" PageSize="12" OnPageIndexChanging="gvCis_PageIndexChanging" OnSorting="gvCis_Sorting" OnRowCommand="gvCis_RowCommand" OnRowDataBound="gvCis_RowDataBound">
+                            <EmptyDataRowStyle CssClass="consultation-empty" />
                             <Columns>
+                                <asp:TemplateField HeaderText="Assunto" SortExpression="assunto" ItemStyle-CssClass="consultation-subject">
+                                    <ItemTemplate>
+                                        <a href='print.aspx?id=<%# Eval("id_ci") %>&amp;modo=leitura' target="_blank" rel="noopener" title="Abrir CI em nova aba"><%#: Eval("assunto") %></a>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
                                 <asp:BoundField DataField="codigo_ci" HeaderText="C&oacute;digo" SortExpression="codigo_ci" />
+                                <asp:BoundField DataField="status" HeaderText="Status" SortExpression="status" ItemStyle-CssClass="status-cell" />
                                 <asp:BoundField DataField="data_documento" HeaderText="Data" DataFormatString="{0:dd/MM/yyyy}" SortExpression="data_documento" />
                                 <asp:BoundField DataField="origem_marca" HeaderText="Marca" SortExpression="origem_marca" />
                                 <asp:BoundField DataField="destinatario" HeaderText="Destinat&aacute;rio" SortExpression="destinatario" />
-                                <asp:BoundField DataField="assunto" HeaderText="Assunto" SortExpression="assunto" />
-                                <asp:BoundField DataField="status" HeaderText="Status" SortExpression="status" />
-                                <asp:TemplateField HeaderText="A&ccedil;&otilde;es">
+                                <asp:TemplateField HeaderText="A&ccedil;&otilde;es" ItemStyle-CssClass="consultation-actions-cell">
                                     <ItemTemplate>
+                                        <div class="consultation-row-actions">
+                                        <asp:LinkButton ID="lnkEditar" runat="server" CssClass="table-action" CommandName="EditarCI" CommandArgument='<%# Eval("id_ci") %>' OnClientClick="return solicitarSenhaCI('editar', this);">Editar</asp:LinkButton>
                                         <a class="table-action" href='print.aspx?id=<%# Eval("id_ci") %>' target="_blank" rel="noopener">Imprimir</a>
+                                        <details class="consultation-actions">
+                                        <summary class="table-action" aria-label='<%# Atributo("Mais a\u00e7\u00f5es da " + Eval("codigo_ci")) %>'><span aria-hidden="true" class="consultation-more-mark">&#8943;</span></summary>
+                                        <div class="consultation-action-list">
+                                        <asp:LinkButton ID="lnkDuplicar" runat="server" CssClass="table-action duplicate-action" CommandName="DuplicarCI" CommandArgument='<%# Eval("id_ci") %>'>Duplicar CI</asp:LinkButton>
+                                        <details class="consultation-duplicate">
+                                            <summary class="table-action">Duplicar para outra marca</summary>
+                                            <div class="consultation-brand-options">
+                                                <asp:LinkButton ID="lnkDuplicarFiat" runat="server" CssClass="table-action subtle-action" CommandName="DuplicarMarcaCI" CommandArgument='<%# Eval("id_ci", "{0}|Bali Fiat") %>'>Fiat</asp:LinkButton>
+                                                <asp:LinkButton ID="lnkDuplicarJeep" runat="server" CssClass="table-action subtle-action" CommandName="DuplicarMarcaCI" CommandArgument='<%# Eval("id_ci", "{0}|Bali Jeep") %>'>Jeep</asp:LinkButton>
+                                                <asp:LinkButton ID="lnkDuplicarByd" runat="server" CssClass="table-action subtle-action" CommandName="DuplicarMarcaCI" CommandArgument='<%# Eval("id_ci", "{0}|Bali BYD") %>'>BYD</asp:LinkButton>
+                                            </div>
+                                        </details>
                                         <a class="table-action audit-action" href='auditoria.aspx?id=<%# Eval("id_ci") %>'>Logs da CI</a>
                                         <button type="button" class="table-action copy-action" data-ci-code='<%# Atributo(Eval("codigo_ci")) %>' onclick="copiarCodigoCI(this)">Copiar c&oacute;digo</button>
                                         <button type="button" class="table-action copy-action" data-ci-code='<%# Atributo(Eval("codigo_ci")) %>' data-ci-data='<%# Atributo(Eval("data_documento", "{0:dd/MM/yyyy}")) %>' data-ci-marca='<%# Atributo(Eval("origem_marca")) %>' data-ci-destino='<%# Atributo(Eval("destinatario")) %>' data-ci-assunto='<%# Atributo(Eval("assunto")) %>' onclick="copiarResumoCI(this)">Copiar resumo</button>
-                                        <asp:LinkButton ID="lnkDuplicar" runat="server" CssClass="table-action duplicate-action" CommandName="DuplicarCI" CommandArgument='<%# Eval("id_ci") %>'>Duplicar CI</asp:LinkButton>
-                                        <asp:LinkButton ID="lnkDuplicarFiat" runat="server" CssClass="table-action subtle-action" CommandName="DuplicarMarcaCI" CommandArgument='<%# Eval("id_ci", "{0}|Bali Fiat") %>'>Dup Fiat</asp:LinkButton>
-                                        <asp:LinkButton ID="lnkDuplicarJeep" runat="server" CssClass="table-action subtle-action" CommandName="DuplicarMarcaCI" CommandArgument='<%# Eval("id_ci", "{0}|Bali Jeep") %>'>Dup Jeep</asp:LinkButton>
-                                        <asp:LinkButton ID="lnkDuplicarByd" runat="server" CssClass="table-action subtle-action" CommandName="DuplicarMarcaCI" CommandArgument='<%# Eval("id_ci", "{0}|Bali BYD") %>'>Dup BYD</asp:LinkButton>
-                                        <asp:LinkButton ID="lnkEditar" runat="server" CssClass="table-action" CommandName="EditarCI" CommandArgument='<%# Eval("id_ci") %>' OnClientClick="return solicitarSenhaCI('editar', this);">Editar</asp:LinkButton>
                                         <asp:LinkButton ID="lnkCancelar" runat="server" CssClass="table-action danger" CommandName="CancelarCI" CommandArgument='<%# Eval("id_ci") %>' OnClientClick="return confirmarCancelamentoCI(this);">Cancelar</asp:LinkButton>
+                                        </div>
+                                        </details>
+                                        </div>
                                     </ItemTemplate>
                                 </asp:TemplateField>
                             </Columns>
@@ -402,19 +416,20 @@
                     </div>
                 </asp:Panel>
 
-                <asp:Panel ID="pnlCadastro" runat="server" CssClass="panel">
+                <asp:Panel ID="pnlCadastro" runat="server" CssClass="panel composition-panel">
                     <div class="panel-header">
                         <div>
-                            <span class="eyebrow">Cadastro</span>
                             <h2><asp:Literal ID="litTituloForm" runat="server" Text="Nova CI"></asp:Literal></h2>
                         </div>
-                        <asp:Button ID="btnNova" runat="server" Text="Nova CI" CssClass="secondary-button" OnClick="btnNova_Click" />
+                        <asp:Button ID="btnNova" runat="server" Text="Limpar formul&aacute;rio" CssClass="secondary-button" OnClick="btnNova_Click" />
                     </div>
 
                     <asp:HiddenField ID="hfCiId" runat="server" />
                     <asp:HiddenField ID="hfDataAlteradaPeloUsuario" runat="server" />
                     <div id="ciClientMessage" class="client-message" aria-live="polite"></div>
-                    <div class="ci-form-insights" aria-live="polite">
+                    <details class="workspace-disclosure composition-tools">
+                    <summary>Revis&atilde;o do preenchimento</summary>
+                    <div class="ci-form-insights">
                         <article>
                             <span>Preenchimento</span>
                             <strong id="ciProgressText">0 de 7 campos</strong>
@@ -441,12 +456,10 @@
                             <p id="ciCategoryHint">A categoria sugerida aparece conforme o texto digitado.</p>
                         </article>
                     </div>
+                    </details>
+                    <details class="workspace-disclosure composition-tools">
+                    <summary>Modelos e rascunho local</summary>
                     <div class="ci-assistant">
-                        <div>
-                            <span class="eyebrow">Apoio de preenchimento</span>
-                            <strong>Modelos edit&aacute;veis e rascunho local</strong>
-                            <p id="ciDraftStatus">Aplique um modelo cadastrado ou salve um rascunho neste navegador.</p>
-                        </div>
                         <div class="model-manager">
                             <label>Modelo
                                 <asp:DropDownList ID="ddlModelosCI" runat="server" CssClass="select-field"></asp:DropDownList>
@@ -459,12 +472,18 @@
                             <asp:LinkButton ID="lnkExcluirModelo" runat="server" CssClass="secondary-button danger-button" OnClick="lnkExcluirModelo_Click" OnClientClick="return solicitarSenhaCI('excluir modelo', this);">Excluir modelo</asp:LinkButton>
                         </div>
                         <div class="assistant-actions">
-                            <button type="button" onclick="salvarRascunhoCI()">Salvar rascunho</button>
-                            <button type="button" onclick="restaurarRascunhoCI()">Restaurar</button>
-                            <button type="button" onclick="limparRascunhoCI()">Limpar rascunho</button>
+                            <button type="button" onclick="salvarRascunhoCI()">Salvar neste navegador</button>
+                            <button type="button" onclick="restaurarRascunhoCI()">Restaurar rascunho local</button>
+                            <button type="button" onclick="limparRascunhoCI()">Limpar rascunho local</button>
                         </div>
                     </div>
+                    </details>
+                    <p id="ciDraftStatus" class="panel-subtitle composition-draft-status" role="status"></p>
+                    <h3 class="composition-heading">Identifica&ccedil;&atilde;o</h3>
                     <div class="form-grid">
+                        <label><span class="field-label-line">Criado por <span class="required-mark">obrigat&oacute;rio</span></span>
+                            <asp:TextBox ID="txtCriadoPor" runat="server" CssClass="text-field" MaxLength="160" placeholder="Nome de quem est&aacute; criando a CI"></asp:TextBox>
+                        </label>
                         <label>Marca
                             <asp:DropDownList ID="ddlMarca" runat="server" CssClass="select-field">
                                 <asp:ListItem>Bali Fiat</asp:ListItem>
@@ -505,16 +524,23 @@
                         <label>Respons&aacute;vel
                             <asp:TextBox ID="txtOrigemResponsavel" runat="server" CssClass="text-field" MaxLength="160"></asp:TextBox>
                         </label>
+                    </div>
+                    <h3 class="composition-heading">Destinat&aacute;rio</h3>
+                    <div class="form-grid">
                         <label>&Aacute;rea de destino
                             <asp:TextBox ID="txtDestinoArea" runat="server" CssClass="text-field" MaxLength="120"></asp:TextBox>
                         </label>
                         <label>Destinat&aacute;rio
                             <asp:TextBox ID="txtDestinatario" runat="server" CssClass="text-field" MaxLength="160"></asp:TextBox>
                         </label>
+                    </div>
+                    <h3 class="composition-heading">Comunica&ccedil;&atilde;o</h3>
+                    <div class="form-grid">
                         <label class="wide">Assunto
                             <asp:TextBox ID="txtAssunto" runat="server" CssClass="text-field" MaxLength="200"></asp:TextBox>
                         </label>
-                        <label class="wide rich-text-field">Texto da comunica&ccedil;&atilde;o
+                        <div class="wide rich-text-field">
+                            <label for="<%= txtCorpo.ClientID %>">Texto da comunica&ccedil;&atilde;o</label>
                             <asp:TextBox ID="txtCorpo" runat="server" CssClass="textarea-field rich-text-source" TextMode="MultiLine" Rows="9"></asp:TextBox>
                             <span class="rich-editor" data-source-id="<%= txtCorpo.ClientID %>" data-placeholder="Digite o texto da comunica&ccedil;&atilde;o">
                                 <span class="rich-toolbar" aria-label="Formata&ccedil;&atilde;o do texto da comunica&ccedil;&atilde;o">
@@ -530,8 +556,10 @@
                                 </span>
                                 <span class="rich-surface" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da comunica&ccedil;&atilde;o"></span>
                             </span>
-                        </label>
-                        <label class="wide rich-text-field">Provid&ecirc;ncias solicitadas
+                        </div>
+                        <details class="wide workspace-disclosure composition-optional" data-open-with-text>
+                        <summary>Provid&ecirc;ncias solicitadas</summary>
+                        <div class="rich-text-field">
                             <asp:TextBox ID="txtProvidencias" runat="server" CssClass="textarea-field rich-text-source" TextMode="MultiLine" Rows="4"></asp:TextBox>
                             <span class="rich-editor" data-source-id="<%= txtProvidencias.ClientID %>" data-placeholder="Digite as provid&ecirc;ncias solicitadas">
                                 <span class="rich-toolbar" aria-label="Formata&ccedil;&atilde;o das provid&ecirc;ncias">
@@ -547,8 +575,11 @@
                                 </span>
                                 <span class="rich-surface" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Provid&ecirc;ncias solicitadas"></span>
                             </span>
-                        </label>
-                        <label class="wide rich-text-field">Observa&ccedil;&otilde;es
+                        </div>
+                        </details>
+                        <details class="wide workspace-disclosure composition-optional" data-open-with-text>
+                        <summary>Observa&ccedil;&otilde;es</summary>
+                        <div class="rich-text-field">
                             <asp:TextBox ID="txtObservacoes" runat="server" CssClass="textarea-field rich-text-source" TextMode="MultiLine" Rows="3"></asp:TextBox>
                             <span class="rich-editor" data-source-id="<%= txtObservacoes.ClientID %>" data-placeholder="Digite observa&ccedil;&otilde;es complementares">
                                 <span class="rich-toolbar" aria-label="Formata&ccedil;&atilde;o das observa&ccedil;&otilde;es">
@@ -564,10 +595,8 @@
                                 </span>
                                 <span class="rich-surface" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Observa&ccedil;&otilde;es"></span>
                             </span>
-                        </label>
-                        <label><span class="field-label-line">Criado por <span class="required-mark">obrigat&oacute;rio</span></span>
-                            <asp:TextBox ID="txtCriadoPor" runat="server" CssClass="text-field" MaxLength="160" placeholder="Nome de quem est&aacute; criando a CI"></asp:TextBox>
-                        </label>
+                        </div>
+                        </details>
                     </div>
 
                     <div class="ci-checklist" aria-label="Checklist final da CI">
@@ -592,9 +621,9 @@
 
                     <div class="form-actions">
                         <asp:Button ID="btnSalvar" runat="server" Text="Salvar CI" CssClass="primary-button" OnClick="btnSalvar_Click" OnClientClick="return validarCICliente();" />
-                        <asp:Button ID="btnSalvarRascunhoBanco" runat="server" Text="Salvar rascunho no banco" CssClass="secondary-button" OnClick="btnSalvarRascunhoBanco_Click" OnClientClick="return validarCriadoPorCI();" />
+                        <asp:Button ID="btnSalvarRascunhoBanco" runat="server" Text="Salvar rascunho no sistema" CssClass="secondary-button" OnClick="btnSalvarRascunhoBanco_Click" OnClientClick="return validarCriadoPorCI();" />
                         <button type="button" class="secondary-button" onclick="abrirPreviaImpressaoCI()">Pr&eacute;via de impress&atilde;o</button>
-                        <a class="secondary-link" href="default.aspx?view=consulta">Voltar para consulta</a>
+                        <asp:LinkButton ID="lnkVoltarConsulta" runat="server" CssClass="secondary-link" OnClick="lnkVoltarConsulta_Click">Voltar para consulta</asp:LinkButton>
                     </div>
 
                     <asp:Panel ID="pnlCiencia" runat="server" CssClass="ack-panel" Visible="false">
@@ -700,10 +729,9 @@
         <script>
             (function () {
                 function marcarNavegacaoAtivaCI() {
-                    var parametros = new URLSearchParams(window.location.search || '');
-                    var tela = parametros.get('view') || 'consulta';
-                    var caminho = (window.location.pathname || '').toLowerCase();
-                    if (caminho.indexOf('/ci/erros.aspx') >= 0) tela = 'logs';
+                    var tela = '<%= Convert.ToString(ViewState["CiTela"] ?? "consulta") %>';
+                    var novaCI = document.querySelector('.workspace-new-ci');
+                    if (novaCI && tela === 'nova') novaCI.hidden = true;
 
                     var links = document.querySelectorAll('.side-nav a[data-nav-view]');
                     for (var i = 0; i < links.length; i++) {
@@ -751,6 +779,11 @@
                     ['keydown', 'mousedown', 'touchstart', 'paste'].forEach(function (evento) {
                         campoBusca.addEventListener(evento, marcarInteracaoUsuario);
                     });
+                    campoBusca.addEventListener('keydown', function (evento) {
+                        if (evento.key !== 'Enter' || evento.isComposing) return;
+                        evento.preventDefault();
+                        clicarBotaoFiltrarCI();
+                    });
 
                     window.setTimeout(restaurarValorServidorSeAutofill, 80);
                     window.setTimeout(restaurarValorServidorSeAutofill, 450);
@@ -760,6 +793,7 @@
                 protegerBuscaConsultaCI();
 
                 var postbackCIPendente = null;
+                var origemModalSenhaCI = null;
                 var modalSenhaCI = document.getElementById('modalSenhaCI');
                 var campoSenhaCI = document.getElementById('txtSenhaCICliente');
                 var textoSenhaCI = document.getElementById('textoSenhaCI');
@@ -790,10 +824,14 @@
                 }
 
                 window.solicitarSenhaCI = function (acao, link) {
+                    origemModalSenhaCI = link;
                     postbackCIPendente = link ? link.getAttribute('href') : null;
                     if (textoSenhaCI) textoSenhaCI.textContent = 'Informe a senha para ' + (acao || 'continuar') + ' esta CI.';
                     if (campoSenhaCI) campoSenhaCI.value = '';
-                    if (modalSenhaCI) modalSenhaCI.classList.add('is-open');
+                    if (modalSenhaCI) {
+                        modalSenhaCI.classList.add('is-open');
+                        modalSenhaCI.setAttribute('aria-hidden', 'false');
+                    }
                     if (campoSenhaCI) window.setTimeout(function () { campoSenhaCI.focus(); }, 80);
                     return false;
                 };
@@ -805,15 +843,20 @@
 
                 window.fecharSenhaCI = function () {
                     postbackCIPendente = null;
-                    if (modalSenhaCI) modalSenhaCI.classList.remove('is-open');
+                    if (origemModalSenhaCI) origemModalSenhaCI.focus();
+                    origemModalSenhaCI = null;
+                    if (modalSenhaCI) {
+                        modalSenhaCI.classList.remove('is-open');
+                        modalSenhaCI.setAttribute('aria-hidden', 'true');
+                    }
                     if (campoSenhaCI) campoSenhaCI.value = '';
                 };
 
                 window.confirmarSenhaCI = function () {
                     var campoServidor = document.getElementById('<%= hfSenhaEdicao.ClientID %>');
                     if (campoServidor && campoSenhaCI) campoServidor.value = campoSenhaCI.value;
-                    if (modalSenhaCI) modalSenhaCI.classList.remove('is-open');
                     executarPostbackCI();
+                    window.fecharSenhaCI();
                 };
 
                 window.copiarAnotacaoCI = function () {
@@ -984,17 +1027,6 @@
                     if (botaoFiltro) botaoFiltro.click();
                 }
 
-                function selecionarFiltroCI(id, valorSelecionado) {
-                    var lista = campo(id);
-                    if (!lista) return;
-                    for (var i = 0; i < lista.options.length; i++) {
-                        if (lista.options[i].value === valorSelecionado || lista.options[i].text === valorSelecionado) {
-                            lista.selectedIndex = i;
-                            return;
-                        }
-                    }
-                }
-
                 window.aplicarPeriodoCI = function (tipo) {
                     var inicio = campo('<%= txtFiltroInicio.ClientID %>');
                     var fim = campo('<%= txtFiltroFim.ClientID %>');
@@ -1003,13 +1035,6 @@
                     var hoje = new Date();
                     var dataInicio = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
                     var dataFim = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-
-                    if (tipo === 'limpar') {
-                        inicio.value = '';
-                        fim.value = '';
-                        clicarBotaoFiltrarCI();
-                        return;
-                    }
 
                     if (tipo === 'mes') {
                         dataInicio = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
@@ -1022,72 +1047,35 @@
                     clicarBotaoFiltrarCI();
                 };
 
-                window.aplicarFiltroRapidoCI = function (tipo) {
-                    var status = '<%= ddlFiltroStatus.ClientID %>';
-                    var marca = '<%= ddlFiltroMarca.ClientID %>';
-                    var somenteAtivas = campo('<%= chkSomenteAtivas.ClientID %>');
-                    if (tipo === 'emitidas') {
-                        selecionarFiltroCI(status, 'Emitida');
-                        if (somenteAtivas) somenteAtivas.checked = true;
-                        clicarBotaoFiltrarCI();
+                window.filtrarMinhasCIs = function () {
+                    var filtroCriadoPor = campo('<%= txtFiltroCriadoPor.ClientID %>');
+                    if (!filtroCriadoPor) return;
+                    var nome = filtroCriadoPor.value.trim();
+                    try {
+                        if (!nome) nome = (localStorage.getItem('bali-ci-criado-por') || '').trim();
+                    } catch (erroLocalStorage) {}
+
+                    if (!nome) {
+                        campo('<%= filtrosAvancadosConsulta.ClientID %>').open = true;
+                        filtroCriadoPor.focus();
                         return;
                     }
 
-                    if (tipo === 'canceladas') {
-                        selecionarFiltroCI(status, 'Cancelada');
-                        if (somenteAtivas) somenteAtivas.checked = false;
-                        clicarBotaoFiltrarCI();
-                        return;
-                    }
-
-                    if (tipo === 'rascunhos') {
-                        selecionarFiltroCI(status, 'Rascunho');
-                        if (somenteAtivas) somenteAtivas.checked = true;
-                        clicarBotaoFiltrarCI();
-                        return;
-                    }
-
-                    if (tipo === 'fiat' || tipo === 'jeep' || tipo === 'byd') {
-                        var marcas = {
-                            fiat: 'Bali Fiat',
-                            jeep: 'Bali Jeep',
-                            byd: 'Bali BYD'
-                        };
-                        selecionarFiltroCI(marca, marcas[tipo]);
-                        clicarBotaoFiltrarCI();
-                        return;
-                    }
-
-                    if (tipo === 'minhas') {
-                        var filtroCriadoPor = campo('<%= txtFiltroCriadoPor.ClientID %>');
-                        var origemCriadoPor = campo('<%= txtCriadoPor.ClientID %>');
-                        var nome = filtroCriadoPor && filtroCriadoPor.value ? filtroCriadoPor.value.trim() : '';
-                        if (!nome && origemCriadoPor && origemCriadoPor.value) nome = origemCriadoPor.value.trim();
-                        try {
-                            if (!nome) nome = (localStorage.getItem('bali-ci-criado-por') || '').trim();
-                        } catch (erroLocalStorage) {
-                            nome = nome || '';
-                        }
-
-                        if (!nome) {
-                            nome = window.prompt('Informe o nome usado no campo Criado por:') || '';
-                            nome = nome.trim();
-                        }
-
-                        if (!nome) return;
-                        if (filtroCriadoPor) filtroCriadoPor.value = nome;
-                        try { localStorage.setItem('bali-ci-criado-por', nome); } catch (erroSalvarNome) {}
-                        clicarBotaoFiltrarCI();
-                    }
+                    filtroCriadoPor.value = nome;
+                    clicarBotaoFiltrarCI();
                 };
 
                 window.filtrarFavoritasAnotacoesCI = function (somenteFavoritas) {
                     var linhas = document.querySelectorAll('#<%= gvAnotacoes.ClientID %> tr');
+                    var temFavorita = false;
                     for (var i = 0; i < linhas.length; i++) {
                         if (linhas[i].querySelector('th')) continue;
                         var favorita = linhas[i].classList.contains('is-favorite-row');
+                        if (favorita) temFavorita = true;
                         linhas[i].style.display = somenteFavoritas && !favorita ? 'none' : '';
                     }
+                    var aviso = document.getElementById('ciSemFavoritas');
+                    if (aviso) aviso.hidden = !somenteFavoritas || temFavorita;
                 };
 
                 function limparErros() {
@@ -1272,6 +1260,12 @@
                     var surface = editor.querySelector('.rich-surface');
                     if (!source || !surface) return;
                     surface.innerHTML = htmlParaEditorCI(source.value);
+                    abrirSecaoComTextoCI(editor, surface);
+                }
+
+                function abrirSecaoComTextoCI(editor, surface) {
+                    var secao = editor.closest('[data-open-with-text]');
+                    if (secao && surface.textContent.trim()) secao.open = true;
                 }
 
                 function inicializarEditoresRichCI() {
@@ -1284,6 +1278,7 @@
 
                             surface.setAttribute('data-placeholder', editor.getAttribute('data-placeholder') || '');
                             surface.innerHTML = htmlParaEditorCI(source.value);
+                            abrirSecaoComTextoCI(editor, surface);
 
                             surface.addEventListener('input', function () {
                                 sincronizarEditorRichCI(editor);
@@ -1733,6 +1728,8 @@
                         return false;
                     }
 
+                    sincronizarEditoresRichCI();
+                    salvandoCI = true;
                     return true;
                 };
 
@@ -1778,6 +1775,15 @@
                     if (!formularioAlterado || salvandoCI) return;
                     event.preventDefault();
                     event.returnValue = '';
+                });
+
+                var voltarConsulta = campo('<%= lnkVoltarConsulta.ClientID %>');
+                if (voltarConsulta) voltarConsulta.addEventListener('click', function (event) {
+                    if (formularioAlterado && !window.confirm('Voltar para a consulta sem salvar as altera\u00e7\u00f5es?')) {
+                        event.preventDefault();
+                        return;
+                    }
+                    salvandoCI = true;
                 });
 
                 inicializarEditoresRichCI();

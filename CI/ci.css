@@ -1991,6 +1991,320 @@ label {
   }
 }
 
+/* Workspace and consultation styles are scoped away from printed documents. */
+.ci-page .workspace-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.workspace-header h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.workspace-header .workspace-new-ci[hidden] {
+  display: none;
+}
+
+.workspace-header-actions,
+.consultation-filter-footer,
+.consultation-results {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.workspace-user {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.workspace-user strong,
+.workspace-user small {
+  display: block;
+  font-size: 12px;
+}
+
+.workspace-user small {
+  color: var(--muted);
+}
+
+.consultation-panel {
+  box-shadow: none;
+}
+
+.consultation-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.consultation-panel .filter-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.consultation-filter-footer,
+.consultation-results {
+  justify-content: space-between;
+}
+
+.consultation-filter-footer .filter-shortcuts,
+.consultation-results .panel-subtitle {
+  margin: 0;
+}
+
+.consultation-filter-footer .filter-shortcuts button,
+.consultation-reset {
+  min-height: 34px;
+  border-radius: 6px;
+}
+
+.consultation-reset {
+  padding: 0 10px;
+  color: var(--brand-strong);
+  background: transparent;
+}
+
+.consultation-advanced {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.consultation-advanced > summary,
+.workspace-disclosure > summary {
+  width: fit-content;
+  padding: 10px 2px;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.bi-overview-panel {
+  padding: 6px 20px;
+  box-shadow: none;
+}
+
+.bi-overview-panel .summary-grid {
+  margin: 0 0 12px;
+}
+
+.composition-tools {
+  border-top: 1px solid var(--line);
+}
+
+.composition-heading {
+  margin: 18px 0 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 16px;
+}
+
+.composition-panel .ci-assistant {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.composition-panel .model-manager {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.composition-draft-status:empty {
+  display: none;
+}
+
+.composition-panel .form-grid,
+.composition-panel .ci-checklist {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+}
+
+.composition-panel .form-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.consultation-results {
+  margin: 12px 0;
+}
+
+.consultation-results .compact-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.consultation-results .compact-select {
+  width: 62px;
+  height: 34px;
+  padding: 0 6px;
+}
+
+.consultation-table {
+  min-width: 0;
+}
+
+.consultation-table th,
+.consultation-table td {
+  padding: 10px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.consultation-table th {
+  color: var(--muted);
+  background: #f3f5f8;
+  text-transform: none;
+}
+
+.consultation-table .status-cell {
+  white-space: normal;
+}
+
+.consultation-subject a {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.consultation-subject a:hover {
+  color: var(--brand-strong);
+  text-decoration: underline;
+}
+
+.consultation-row-actions,
+.consultation-action-list,
+.consultation-brand-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.consultation-row-actions .table-action {
+  min-height: 34px;
+  margin: 0;
+  border-radius: 6px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.consultation-row-actions summary {
+  list-style: none;
+}
+
+.consultation-row-actions .consultation-more-mark {
+  font-size: 20px;
+}
+
+.consultation-actions > summary::after {
+  display: none;
+}
+
+.consultation-row-actions summary::-webkit-details-marker {
+  display: none;
+}
+
+.consultation-row-actions summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.consultation-row-actions details[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.consultation-row-actions .table-action:focus-visible,
+.consultation-advanced > summary:focus-visible {
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 2px;
+}
+
+.consultation-actions[open] {
+  flex-basis: 100%;
+}
+
+.consultation-action-list,
+.consultation-brand-options {
+  margin-top: 6px;
+}
+
+@media screen and (min-width: 721px) {
+  .consultation-table .consultation-subject {
+    width: 28%;
+  }
+
+  .consultation-table .consultation-actions-cell {
+    width: 224px;
+  }
+}
+
+@media screen and (max-width: 720px) {
+  .ci-page .workspace-sidebar {
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  .ci-page .workspace-sidebar .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+  }
+
+  .ci-page .workspace-sidebar .side-nav a {
+    padding: 9px 10px;
+  }
+
+  .workspace-header h1 {
+    font-size: 20px;
+  }
+
+  .consultation-panel .panel-header,
+  .composition-panel .panel-header {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .consultation-panel .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .consultation-table td {
+    grid-template-columns: minmax(74px, 25%) minmax(0, 1fr);
+  }
+
+  .consultation-table .consultation-subject,
+  .consultation-table .consultation-actions-cell,
+  .consultation-empty td {
+    display: block;
+  }
+
+  .consultation-table .consultation-subject::before,
+  .consultation-table .consultation-actions-cell::before,
+  .consultation-empty td::before {
+    content: none;
+  }
+
+  .consultation-row-actions .table-action {
+    min-height: 40px;
+  }
+}
+
 @media print {
   @page {
     size: A4;

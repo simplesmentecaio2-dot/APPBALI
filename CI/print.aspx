@@ -88,7 +88,9 @@
             </footer>
         </main>
         <div id="pnlAcoes" runat="server" class="print-actions">
-            <button type="button" onclick="window.print()">Imprimir</button>
+            <a id="lnkImprimirLeitura" runat="server" visible="false">Imprimir</a>
+            <button id="btnImprimir" runat="server" type="button" onclick="window.print()">Imprimir</button>
+            <a id="lnkLogsLeitura" runat="server" visible="false">Logs da CI</a>
             <a href="default.aspx?view=nova">Nova CI</a>
             <a href="default.aspx?view=consulta">Voltar para consulta</a>
         </div>

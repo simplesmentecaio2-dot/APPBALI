@@ -248,6 +248,7 @@ public partial class ci_auditoria : System.Web.UI.Page
             case "CANCELAR_CI": return "CI cancelada";
             case "RESTAURAR_HISTORICO_CI": return "Vers\u00e3o restaurada";
             case "IMPRIMIR_CI": return "Impress\u00e3o aberta";
+            case "VISUALIZAR_CI": return "CI aberta para leitura";
             case "DUPLICAR_CI": return "CI duplicada";
             case "DUPLICAR_CI_MARCA": return "CI duplicada para outra marca";
             case "REGISTRAR_CIENCIA_CI": return "Ci\u00eancia registrada";

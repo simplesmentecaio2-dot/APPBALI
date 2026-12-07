@@ -41,8 +41,15 @@ public partial class ci_print : System.Web.UI.Page
             return;
         }
 
+        bool leitura = String.Equals(Request.QueryString["modo"], "leitura", StringComparison.OrdinalIgnoreCase);
         Preencher(dados.Rows[0]);
-        RegistrarAuditoriaCI("IMPRIMIR_CI", id, CodigoCI, "Pagina de impressao aberta.");
+        btnImprimir.Visible = !leitura;
+        lnkImprimirLeitura.Visible = leitura;
+        lnkImprimirLeitura.HRef = "print.aspx?id=" + id.ToString(CultureInfo.InvariantCulture);
+        lnkLogsLeitura.Visible = leitura;
+        lnkLogsLeitura.HRef = "auditoria.aspx?id=" + id.ToString(CultureInfo.InvariantCulture);
+        RegistrarAuditoriaCI(leitura ? "VISUALIZAR_CI" : "IMPRIMIR_CI", id, CodigoCI,
+            leitura ? "CI aberta para leitura." : "Pagina de impressao aberta.");
     }
 
     private bool UsuarioCIAutenticado()

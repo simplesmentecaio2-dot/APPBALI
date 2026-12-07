@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
@@ -12,6 +13,7 @@ using System.Web.UI.WebControls;
 
 public partial class ci_default : System.Web.UI.Page
 {
+    private bool exportandoCsv;
     private const string SenhaEdicao = "@bali2025";
     private const string ViewStateCookieName = "BaliViewStateKey";
     private const int TimeoutSqlSegundos = 60;
@@ -141,7 +143,8 @@ public partial class ci_default : System.Web.UI.Page
             EscreverTabelaBiCsv("\u00c1reas de origem", TabelaBi(dados, 8));
             EscreverTabelaBiCsv("Sem ci\u00eancia registrada", TabelaBi(dados, 9));
             Response.Flush();
-            HttpContext.Current.ApplicationInstance.CompleteRequest();
+            exportandoCsv = true;
+            Context.ApplicationInstance.CompleteRequest();
         }
         catch (InvalidOperationException ex)
         {
@@ -158,45 +161,17 @@ public partial class ci_default : System.Web.UI.Page
 
     protected void btnFiltrar_Click(object sender, EventArgs e)
     {
-        DefinirIndicePaginaConsulta(0);
-        CarregarLista();
-        AplicarTela("consulta");
-    }
-
-    protected void btnAbrirCodigoRapido_Click(object sender, EventArgs e)
-    {
-        string termo = TextoCurto(txtCodigoRapido.Text);
-        if (termo.Length == 0)
-        {
-            MostrarMensagem("Informe o c\u00f3digo, ano/n\u00famero ou n\u00famero da CI.", true);
-            AplicarTela("consulta");
-            return;
-        }
-
         try
         {
-            DataTable dados = ExecutarTabela("dbo.ci_comunicacao_localizar",
-                Param("@termo", SqlDbType.NVarChar, termo, 60));
-
-            if (dados.Rows.Count == 0)
-            {
-                MostrarMensagem("Nenhuma CI encontrada para " + termo + ".", true);
-                AplicarTela("consulta");
-                return;
-            }
-
-            int id = Convert.ToInt32(dados.Rows[0]["id_ci"]);
-            CarregarCI(id);
-            AplicarTela("nova");
-            RegistrarAuditoriaCI("ABRIR_CI_CODIGO", id, Convert.ToString(dados.Rows[0]["codigo_ci"]), "Busca rapida por codigo: " + termo);
-            MostrarMensagem("CI localizada. Para alterar, informe a senha quando salvar.", false);
+            DefinirIndicePaginaConsulta(0);
+            CarregarLista();
         }
         catch (Exception ex)
         {
-            RegistrarErro("Abrir CI pelo c\u00f3digo", ex);
+            RegistrarErro("Buscar CI", ex);
             MostrarMensagem(FormatarErro(ex), true);
-            AplicarTela("consulta");
         }
+        AplicarTela("consulta");
     }
 
     protected void btnFiltrarAnotacoes_Click(object sender, EventArgs e)
@@ -216,6 +191,7 @@ public partial class ci_default : System.Web.UI.Page
     protected void btnNovaAnotacao_Click(object sender, EventArgs e)
     {
         LimparAnotacao();
+        editorAnotacao.Attributes["open"] = "open";
         AplicarTela("anotacoes");
     }
 
@@ -231,6 +207,7 @@ public partial class ci_default : System.Web.UI.Page
 
             if (titulo.Length == 0)
             {
+                editorAnotacao.Attributes["open"] = "open";
                 MostrarMensagem("Informe o nome do texto padr\u00e3o.", true);
                 AplicarTela("anotacoes");
                 return;
@@ -238,6 +215,7 @@ public partial class ci_default : System.Web.UI.Page
 
             if (conteudo.Length == 0)
             {
+                editorAnotacao.Attributes["open"] = "open";
                 MostrarMensagem("Informe o conte\u00fado da anota\u00e7\u00e3o.", true);
                 AplicarTela("anotacoes");
                 return;
@@ -245,6 +223,7 @@ public partial class ci_default : System.Web.UI.Page
 
             if (titulo.Length > 160 || categoria.Length > 80 || tags.Length > 300 || criadoPor.Length > 160)
             {
+                editorAnotacao.Attributes["open"] = "open";
                 MostrarMensagem("Revise o tamanho dos campos da anota\u00e7\u00e3o.", true);
                 AplicarTela("anotacoes");
                 return;
@@ -273,6 +252,7 @@ public partial class ci_default : System.Web.UI.Page
         }
         catch (Exception ex)
         {
+            editorAnotacao.Attributes["open"] = "open";
             RegistrarErro("Salvar anota\u00e7\u00e3o de CI", ex);
             MostrarMensagem(FormatarErro(ex), true);
             AplicarTela("anotacoes");
@@ -291,7 +271,6 @@ public partial class ci_default : System.Web.UI.Page
         txtFiltroDestino.Text = "";
         txtFiltroCriadoPor.Text = "";
         txtBusca.Text = "";
-        chkSomenteAtivas.Checked = true;
         DefinirIndicePaginaConsulta(0);
         CarregarLista();
         AplicarTela("consulta");
@@ -364,13 +343,25 @@ public partial class ci_default : System.Web.UI.Page
             Response.Write("\r\n");
         }
 
-        HttpContext.Current.ApplicationInstance.CompleteRequest();
+        exportandoCsv = true;
+        Context.ApplicationInstance.CompleteRequest();
+    }
+
+    protected override void Render(HtmlTextWriter writer)
+    {
+        if (!exportandoCsv) base.Render(writer);
     }
 
     protected void btnNova_Click(object sender, EventArgs e)
     {
         LimparFormulario();
         AplicarTela("nova");
+    }
+
+    protected void lnkVoltarConsulta_Click(object sender, EventArgs e)
+    {
+        CarregarLista();
+        AplicarTela("consulta");
     }
 
     protected void btnAplicarModeloBanco_Click(object sender, EventArgs e)
@@ -696,15 +687,11 @@ public partial class ci_default : System.Web.UI.Page
         AplicarRotulosMobile(gvCis, e.Row);
 
         string status = Convert.ToString(DataBinder.Eval(e.Row.DataItem, "status"));
-        if (e.Row.Cells.Count > 5)
-        {
-            string classe = "ci-status-active";
-            if (status.Equals("Cancelada", StringComparison.OrdinalIgnoreCase)) classe = "ci-status-canceled";
-            else if (status.Equals("Rascunho", StringComparison.OrdinalIgnoreCase)) classe = "ci-status-draft";
-            else if (status.Equals("Revisada", StringComparison.OrdinalIgnoreCase)) classe = "ci-status-reviewed";
-            e.Row.Cells[5].CssClass = "status-cell";
-            e.Row.Cells[5].Text = "<span class=\"status-badge " + classe + "\">" + Server.HtmlEncode(status) + "</span>";
-        }
+        string classe = "ci-status-active";
+        if (status.Equals("Cancelada", StringComparison.OrdinalIgnoreCase)) classe = "ci-status-canceled";
+        else if (status.Equals("Rascunho", StringComparison.OrdinalIgnoreCase)) classe = "ci-status-draft";
+        else if (status.Equals("Revisada", StringComparison.OrdinalIgnoreCase)) classe = "ci-status-reviewed";
+        e.Row.Cells[2].Text = "<span class=\"status-badge " + classe + "\">" + Server.HtmlEncode(status) + "</span>";
 
         if (status.Equals("Cancelada", StringComparison.OrdinalIgnoreCase))
         {
@@ -965,16 +952,14 @@ public partial class ci_default : System.Web.UI.Page
 
     private void CarregarConsultaEssencial()
     {
-        CarregarResumo();
         CarregarLista();
     }
 
     private void CarregarTelaInicial(string tela)
     {
-        CarregarResumo();
-
         if (String.Equals(tela, "bi", StringComparison.OrdinalIgnoreCase))
         {
+            CarregarResumo();
             CarregarBi();
             return;
         }
@@ -1025,6 +1010,16 @@ public partial class ci_default : System.Web.UI.Page
         pnlAnotacoes.Visible = mostrarAnotacoes;
         pnlConsulta.Visible = !mostrarCadastro && !mostrarBi && !mostrarAnotacoes;
         pnlCadastro.Visible = mostrarCadastro;
+        if (pnlConsulta.Visible)
+        {
+            bool filtrosAvancadosAtivos = ddlFiltroCategoria.SelectedValue.Length > 0
+                || ddlFiltroPrioridade.SelectedValue.Length > 0
+                || TextoCurto(txtFiltroOrigem.Text).Length > 0
+                || TextoCurto(txtFiltroDestino.Text).Length > 0
+                || TextoCurto(txtFiltroCriadoPor.Text).Length > 0;
+            if (filtrosAvancadosAtivos) filtrosAvancadosConsulta.Attributes["open"] = "open";
+            else filtrosAvancadosConsulta.Attributes.Remove("open");
+        }
         ViewState["CiTela"] = mostrarCadastro ? "nova" : (mostrarBi ? "bi" : (mostrarAnotacoes ? "anotacoes" : "consulta"));
     }
 
@@ -1260,15 +1255,15 @@ public partial class ci_default : System.Web.UI.Page
     {
         int total;
         DataTable dados = ObterListaPaginada(out total);
-        AjustarPaginaConsulta(total);
-        if (total > 0 && dados.Rows.Count == 0 && IndicePaginaConsulta() > 0)
+        if (dados.Rows.Count == 0 && IndicePaginaConsulta() > 0)
         {
+            DefinirIndicePaginaConsulta(0);
             dados = ObterListaPaginada(out total);
         }
+        AjustarPaginaConsulta(total);
 
         gvCis.DataSource = dados;
         gvCis.DataBind();
-        AtualizarResumoStatusConsulta(dados);
         AtualizarResumoConsulta(total, Convert.ToString(ViewState["CiAvisoConsulta"] ?? ""));
         AtualizarPagerConsulta(total);
         ViewState["CiAvisoConsulta"] = "";
@@ -1276,47 +1271,28 @@ public partial class ci_default : System.Web.UI.Page
 
     private DataTable ObterListaPaginada(out int total)
     {
-        DateTime inicio;
-        DateTime fim;
-        bool inicioValido = ObterData(txtFiltroInicio.Text, out inicio);
-        bool fimValido = ObterData(txtFiltroFim.Text, out fim);
-        string avisoConsulta = "";
-
-        if (inicioValido && fimValido && inicio > fim)
+        DataTable localizada = LocalizarCodigoDaConsulta();
+        if (localizada != null)
         {
-            DateTime troca = inicio;
-            inicio = fim;
-            fim = troca;
-            txtFiltroInicio.Text = inicio.ToString("yyyy-MM-dd");
-            txtFiltroFim.Text = fim.ToString("yyyy-MM-dd");
-            avisoConsulta = "Per\u00edodo ajustado automaticamente: a data inicial era maior que a data final.";
+            total = localizada.Rows.Count;
+            ViewState["CiTotalConsulta"] = total;
+            return localizada;
         }
 
-        ViewState["CiAvisoConsulta"] = avisoConsulta;
-
-        object dtInicio = inicioValido ? (object)inicio : DBNull.Value;
-        object dtFim = fimValido ? (object)fim : DBNull.Value;
         string campo = Convert.ToString(ViewState["CiSortExpression"]);
         string direcao = Convert.ToString(ViewState["CiSortDirection"]);
         if (String.IsNullOrEmpty(campo)) campo = "data_documento";
         if (direcao != "ASC" && direcao != "DESC") direcao = "DESC";
 
-        DataTable dados = ExecutarTabela("dbo.ci_comunicacao_listar_paginado",
-            Param("@dt_inicio", SqlDbType.Date, dtInicio),
-            Param("@dt_fim", SqlDbType.Date, dtFim),
-            Param("@origem_marca", SqlDbType.NVarChar, ddlFiltroMarca.SelectedValue, 40),
-            Param("@categoria", SqlDbType.NVarChar, ddlFiltroCategoria.SelectedValue, 60),
-            Param("@prioridade", SqlDbType.NVarChar, ddlFiltroPrioridade.SelectedValue, 20),
-            Param("@status_ci", SqlDbType.NVarChar, ddlFiltroStatus.SelectedValue, 20),
-            Param("@origem_area", SqlDbType.NVarChar, TextoCurto(txtFiltroOrigem.Text), 120),
-            Param("@destino_area", SqlDbType.NVarChar, TextoCurto(txtFiltroDestino.Text), 120),
-            Param("@criado_por", SqlDbType.NVarChar, TextoCurto(txtFiltroCriadoPor.Text), 160),
-            Param("@termo", SqlDbType.NVarChar, txtBusca.Text.Trim(), 160),
-            Param("@somente_ativas", SqlDbType.Bit, chkSomenteAtivas.Checked),
+        List<SqlParameter> parametros = new List<SqlParameter>(FiltrosConsulta());
+        parametros.AddRange(new SqlParameter[]
+        {
             Param("@pagina_indice", SqlDbType.Int, IndicePaginaConsulta()),
             Param("@pagina_tamanho", SqlDbType.Int, TamanhoPaginaConsulta()),
             Param("@ordenar_por", SqlDbType.NVarChar, campo, 40),
-            Param("@ordenar_direcao", SqlDbType.NVarChar, direcao, 4));
+            Param("@ordenar_direcao", SqlDbType.NVarChar, direcao, 4)
+        });
+        DataTable dados = ExecutarTabela("dbo.ci_comunicacao_listar_paginado", parametros.ToArray());
 
         total = 0;
         if (dados.Rows.Count > 0 && dados.Columns.Contains("total_linhas"))
@@ -1330,6 +1306,41 @@ public partial class ci_default : System.Web.UI.Page
 
     private DataTable ObterListaFiltrada()
     {
+        return LocalizarCodigoDaConsulta() ?? ExecutarTabela("dbo.ci_comunicacao_listar", FiltrosConsulta());
+    }
+
+    private DataTable LocalizarCodigoDaConsulta()
+    {
+        string termo = txtBusca.Text.Trim();
+        Match codigo = Regex.Match(termo, @"^(?:CI-)?([0-9]{4})[-/._]([0-9]{1,4})$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        if (codigo.Success)
+        {
+            termo = "CI-" + codigo.Groups[1].Value + "-" + codigo.Groups[2].Value.PadLeft(4, '0');
+        }
+        else
+        {
+            int numero;
+            if (termo.StartsWith("CI-", StringComparison.OrdinalIgnoreCase)) termo = termo.Substring(3);
+            if (!Int32.TryParse(termo, NumberStyles.None, CultureInfo.InvariantCulture, out numero) || numero <= 0)
+            {
+                return null;
+            }
+            termo = numero.ToString(CultureInfo.InvariantCulture);
+        }
+
+        DataTable dados = ExecutarTabela("dbo.ci_comunicacao_localizar",
+            Param("@termo", SqlDbType.NVarChar, termo, 60));
+        if (dados.Rows.Count == 0 && !codigo.Success) return null;
+
+        ViewState["CiAvisoConsulta"] = "Busca por c\u00f3digo em todos os per\u00edodos e status.";
+        if (dados.Rows.Count == 0) return new DataTable();
+
+        return ExecutarTabela("dbo.ci_comunicacao_obter",
+            Param("@id_ci", SqlDbType.Int, Convert.ToInt32(dados.Rows[0]["id_ci"])));
+    }
+
+    private SqlParameter[] FiltrosConsulta()
+    {
         DateTime inicio;
         DateTime fim;
         bool inicioValido = ObterData(txtFiltroInicio.Text, out inicio);
@@ -1351,18 +1362,21 @@ public partial class ci_default : System.Web.UI.Page
         object dtInicio = inicioValido ? (object)inicio : DBNull.Value;
         object dtFim = fimValido ? (object)fim : DBNull.Value;
 
-        return ExecutarTabela("dbo.ci_comunicacao_listar",
+        string status = ddlFiltroStatus.SelectedValue;
+        return new SqlParameter[]
+        {
             Param("@dt_inicio", SqlDbType.Date, dtInicio),
             Param("@dt_fim", SqlDbType.Date, dtFim),
             Param("@origem_marca", SqlDbType.NVarChar, ddlFiltroMarca.SelectedValue, 40),
             Param("@categoria", SqlDbType.NVarChar, ddlFiltroCategoria.SelectedValue, 60),
             Param("@prioridade", SqlDbType.NVarChar, ddlFiltroPrioridade.SelectedValue, 20),
-            Param("@status_ci", SqlDbType.NVarChar, ddlFiltroStatus.SelectedValue, 20),
+            Param("@status_ci", SqlDbType.NVarChar, status == "Todas" ? "" : status, 20),
             Param("@origem_area", SqlDbType.NVarChar, TextoCurto(txtFiltroOrigem.Text), 120),
             Param("@destino_area", SqlDbType.NVarChar, TextoCurto(txtFiltroDestino.Text), 120),
             Param("@criado_por", SqlDbType.NVarChar, TextoCurto(txtFiltroCriadoPor.Text), 160),
             Param("@termo", SqlDbType.NVarChar, txtBusca.Text.Trim(), 160),
-            Param("@somente_ativas", SqlDbType.Bit, chkSomenteAtivas.Checked));
+            Param("@somente_ativas", SqlDbType.Bit, status.Length == 0)
+        };
     }
 
     private void AplicarOrdenacao(DataTable dados)
@@ -1413,47 +1427,6 @@ public partial class ci_default : System.Web.UI.Page
         int primeira = total == 0 ? 0 : (IndicePaginaConsulta() * TamanhoPaginaConsulta()) + 1;
         int ultima = Math.Min(total, primeira + TamanhoPaginaConsulta() - 1);
         litResultadoConsulta.Text = prefixo + "Exibindo " + primeira.ToString() + " a " + ultima.ToString() + " de " + total.ToString() + " CI" + (total == 1 ? "." : "s.");
-    }
-
-    private void AtualizarResumoStatusConsulta(DataTable dados)
-    {
-        if (dados == null || dados.Rows.Count == 0 || !dados.Columns.Contains("status"))
-        {
-            litResumoStatusConsulta.Text = "";
-            return;
-        }
-
-        int emitidas = 0;
-        int rascunhos = 0;
-        int revisadas = 0;
-        int canceladas = 0;
-
-        foreach (DataRow row in dados.Rows)
-        {
-            string status = Convert.ToString(row["status"]);
-            if (status.Equals("Rascunho", StringComparison.OrdinalIgnoreCase)) rascunhos++;
-            else if (status.Equals("Revisada", StringComparison.OrdinalIgnoreCase)) revisadas++;
-            else if (status.Equals("Cancelada", StringComparison.OrdinalIgnoreCase)) canceladas++;
-            else emitidas++;
-        }
-
-        StringBuilder html = new StringBuilder();
-        html.Append("<div class=\"status-summary\" aria-label=\"Resumo dos status exibidos\">");
-        html.Append(ChipStatusConsulta("Emitidas", emitidas, "ci-status-active"));
-        html.Append(ChipStatusConsulta("Rascunhos", rascunhos, "ci-status-draft"));
-        html.Append(ChipStatusConsulta("Revisadas", revisadas, "ci-status-reviewed"));
-        html.Append(ChipStatusConsulta("Canceladas", canceladas, "ci-status-canceled"));
-        html.Append("</div>");
-        litResumoStatusConsulta.Text = html.ToString();
-    }
-
-    private string ChipStatusConsulta(string rotulo, int total, string classe)
-    {
-        return "<span class=\"status-summary-chip " + classe + "\"><strong>" +
-            total.ToString() +
-            "</strong> " +
-            Server.HtmlEncode(rotulo) +
-            "</span>";
     }
 
     private int IndicePaginaConsulta()
@@ -1745,18 +1718,20 @@ public partial class ci_default : System.Web.UI.Page
 
     private void PreencherAnotacao(DataRow row)
     {
+        editorAnotacao.Attributes["open"] = "open";
         hfAnotacaoId.Value = row["id_anotacao"].ToString();
         txtAnotacaoTitulo.Text = row["titulo"].ToString();
         txtAnotacaoCategoria.Text = row["categoria"].ToString();
         txtAnotacaoTags.Text = row["tags"].ToString();
         txtAnotacaoConteudo.Text = row["conteudo"].ToString();
         txtAnotacaoCriadoPor.Text = row["criado_por"].ToString();
-        litTituloAnotacao.Text = "Editar " + row["titulo"].ToString();
+        litTituloAnotacao.Text = "Editar " + Server.HtmlEncode(row["titulo"].ToString());
         litAnotacaoUso.Text = MontarResumoUsoAnotacao(row);
     }
 
     private void LimparAnotacao()
     {
+        editorAnotacao.Attributes.Remove("open");
         hfAnotacaoId.Value = "";
         txtAnotacaoTitulo.Text = "";
         txtAnotacaoCategoria.Text = "";
