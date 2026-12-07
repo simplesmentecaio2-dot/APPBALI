@@ -489,19 +489,17 @@ public partial class ci_default : System.Web.UI.Page
 
     protected void btnSalvar_Click(object sender, EventArgs e)
     {
+        if (!UsuarioCIAutenticado()) return;
+
         try
         {
             int id = ObterIdAtual();
-            if (id > 0 && !EdicaoCIAutorizada(id))
+            string idEsperado = id > 0 ? id.ToString(CultureInfo.InvariantCulture) : "";
+            if (!String.Equals(hfCiId.Value, idEsperado, StringComparison.Ordinal))
             {
-                if (!SenhaInformada())
-                {
-                    MostrarMensagem("Informe a senha correta para editar a CI.", true);
-                    AplicarTela("nova");
-                    return;
-                }
-
-                AutorizarEdicaoCI(id);
+                MostrarMensagem("Volte \u00e0 consulta e abra a CI novamente antes de salvar.", true);
+                AplicarTela("nova");
+                return;
             }
 
             DateTime dataDocumento;
@@ -548,7 +546,6 @@ public partial class ci_default : System.Web.UI.Page
             string codigo = salvo.Rows.Count > 0 ? salvo.Rows[0]["codigo_ci"].ToString() : "CI";
             int idSalvo = salvo.Rows.Count > 0 ? Convert.ToInt32(salvo.Rows[0]["id_ci"]) : 0;
             RegistrarAuditoriaCI(acaoSalvar, idSalvo > 0 ? (int?)idSalvo : null, codigo, "CI salva pelo formulario.", dadosAntes, dadosDepois);
-            LimparAutorizacaoEdicaoCI(id);
             LimparFormulario();
             CarregarConsultaEssencial();
             AplicarTela("consulta");
@@ -587,6 +584,8 @@ public partial class ci_default : System.Web.UI.Page
 
     protected void gvCis_RowCommand(object sender, GridViewCommandEventArgs e)
     {
+        if (!UsuarioCIAutenticado()) return;
+
         string argumento = Convert.ToString(e.CommandArgument);
         int id;
         string marcaDuplicacao = "";
@@ -606,15 +605,7 @@ public partial class ci_default : System.Web.UI.Page
         {
             if (e.CommandName == "EditarCI")
             {
-                if (!SenhaInformada())
-                {
-                    MostrarMensagem("Informe a senha correta para editar a CI.", true);
-                    AplicarTela("consulta");
-                    return;
-                }
-
-                AutorizarEdicaoCI(id);
-                CarregarCI(id);
+                CarregarCI(id, somenteAtiva: true);
                 AplicarTela("nova");
                 RegistrarAuditoriaCI("ABRIR_EDICAO_CI", id, "", "CI carregada para edicao.");
                 MostrarMensagem("CI carregada para edi\u00e7\u00e3o.", false);
@@ -645,7 +636,6 @@ public partial class ci_default : System.Web.UI.Page
                 string dadosAntesCancelamento = ObterResumoCIAuditoria(id);
                 ExecutarSemRetorno("dbo.ci_comunicacao_cancelar", Param("@id_ci", SqlDbType.Int, id));
                 RegistrarAuditoriaCI("CANCELAR_CI", id, "", "CI cancelada pela consulta.", dadosAntesCancelamento, "");
-                LimparAutorizacaoEdicaoCI(id);
                 LimparFormulario();
                 CarregarConsultaEssencial();
                 AplicarTela("consulta");
@@ -838,7 +828,6 @@ public partial class ci_default : System.Web.UI.Page
             }
 
             int idCi = Convert.ToInt32(restaurada.Rows[0]["id_ci"]);
-            AutorizarEdicaoCI(idCi);
             CarregarCI(idCi);
             AplicarTela("nova");
             RegistrarAuditoriaCI("RESTAURAR_HISTORICO_CI", idCi, Convert.ToString(restaurada.Rows[0]["codigo_ci"]), "Historico restaurado: " + idHistorico.ToString(CultureInfo.InvariantCulture));
@@ -1485,14 +1474,17 @@ public partial class ci_default : System.Web.UI.Page
         }
     }
 
-    private void CarregarCI(int id)
+    private void CarregarCI(int id, bool somenteAtiva = false)
     {
-        CarregarModelos();
         DataTable dados = ExecutarTabela("dbo.ci_comunicacao_obter", Param("@id_ci", SqlDbType.Int, id));
-        if (dados.Rows.Count == 0) return;
+        if (dados.Rows.Count == 0 || (somenteAtiva && !Convert.ToBoolean(dados.Rows[0]["ativo"])))
+        {
+            throw new InvalidOperationException("A CI n\u00e3o foi encontrada ou foi cancelada. Atualize a consulta.");
+        }
 
+        CarregarModelos();
         DataRow row = dados.Rows[0];
-        hfCiId.Value = row["id_ci"].ToString();
+        DefinirIdAtual(Convert.ToInt32(row["id_ci"]));
         hfDataAlteradaPeloUsuario.Value = "1";
         Selecionar(ddlMarca, row["origem_marca"].ToString());
         txtData.Text = Convert.ToDateTime(row["data_documento"]).ToString("yyyy-MM-dd");
@@ -1521,8 +1513,7 @@ public partial class ci_default : System.Web.UI.Page
         if (dados.Rows.Count == 0) return;
 
         DataRow row = dados.Rows[0];
-        LimparAutorizacaoEdicaoCI(ObterIdAtual());
-        hfCiId.Value = "";
+        DefinirIdAtual(0);
         hfDataAlteradaPeloUsuario.Value = "";
         Selecionar(ddlMarca, marcaDestino.Length > 0 ? marcaDestino : row["origem_marca"].ToString());
         txtData.Text = DateTime.Today.ToString("yyyy-MM-dd");
@@ -1685,7 +1676,7 @@ public partial class ci_default : System.Web.UI.Page
         DataRow row = dados.Rows[0];
         CarregarModelos();
         LimparFormulario();
-        hfCiId.Value = "";
+        DefinirIdAtual(0);
         hfDataAlteradaPeloUsuario.Value = "";
         txtData.Text = DateTime.Today.ToString("yyyy-MM-dd");
         txtAssunto.Text = row["titulo"].ToString();
@@ -1768,8 +1759,7 @@ public partial class ci_default : System.Web.UI.Page
 
     private void LimparFormulario()
     {
-        LimparAutorizacaoEdicaoCI(ObterIdAtual());
-        hfCiId.Value = "";
+        DefinirIdAtual(0);
         hfDataAlteradaPeloUsuario.Value = "";
         ddlMarca.SelectedValue = "Bali Fiat";
         txtData.Text = DateTime.Today.ToString("yyyy-MM-dd");
@@ -1892,8 +1882,13 @@ public partial class ci_default : System.Web.UI.Page
 
     private int ObterIdAtual()
     {
-        int id;
-        return Int32.TryParse(hfCiId.Value, out id) ? id : 0;
+        return ViewState["CiIdAtual"] is int ? (int)ViewState["CiIdAtual"] : 0;
+    }
+
+    private void DefinirIdAtual(int id)
+    {
+        ViewState["CiIdAtual"] = id;
+        hfCiId.Value = id > 0 ? id.ToString(CultureInfo.InvariantCulture) : "";
     }
 
     private bool DataAlteradaPeloUsuario()
@@ -1949,32 +1944,6 @@ public partial class ci_default : System.Web.UI.Page
         }
 
         return true;
-    }
-
-    private string ChaveEdicaoCI(int id)
-    {
-        return "ci_edicao_autorizada_" + id.ToString();
-    }
-
-    private void AutorizarEdicaoCI(int id)
-    {
-        if (id > 0)
-        {
-            Session[ChaveEdicaoCI(id)] = true;
-        }
-    }
-
-    private bool EdicaoCIAutorizada(int id)
-    {
-        return id <= 0 || Session[ChaveEdicaoCI(id)] != null;
-    }
-
-    private void LimparAutorizacaoEdicaoCI(int id)
-    {
-        if (id > 0)
-        {
-            Session.Remove(ChaveEdicaoCI(id));
-        }
     }
 
     private bool ObterData(string valor, out DateTime data)

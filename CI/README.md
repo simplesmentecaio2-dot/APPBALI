@@ -33,8 +33,8 @@ O script versionado fica em `sql/ci-schema.sql`.
 
 ## Seguranca operacional
 
-- Edicao, cancelamento e logs exigem senha simples: `@bali2025`.
-- A senha fica validada no servidor em `default.aspx.cs`.
+- A edicao de CI exige sessao autenticada. O ID da CI em edicao fica no ViewState da pagina.
+- Cancelamento, restauracao de historico, exclusao de ciencia, manutencao de modelos e logs continuam protegidos por senha.
 - O ViewState usa cookie HttpOnly estavel (`BaliViewStateKey`) e `machineKey` fixo.
 - CIs canceladas nao exibem acoes de editar/cancelar na listagem.
 - A procedure de salvar bloqueia alteracao de CI inexistente ou cancelada.

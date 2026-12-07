@@ -381,7 +381,7 @@
                                 <asp:TemplateField HeaderText="A&ccedil;&otilde;es" ItemStyle-CssClass="consultation-actions-cell">
                                     <ItemTemplate>
                                         <div class="consultation-row-actions">
-                                        <asp:LinkButton ID="lnkEditar" runat="server" CssClass="table-action" CommandName="EditarCI" CommandArgument='<%# Eval("id_ci") %>' OnClientClick="return solicitarSenhaCI('editar', this);">Editar</asp:LinkButton>
+                                        <asp:LinkButton ID="lnkEditar" runat="server" CssClass="table-action" CommandName="EditarCI" CommandArgument='<%# Eval("id_ci") %>'>Editar</asp:LinkButton>
                                         <a class="table-action" href='print.aspx?id=<%# Eval("id_ci") %>' target="_blank" rel="noopener">Imprimir</a>
                                         <details class="consultation-actions">
                                         <summary class="table-action" aria-label='<%# Atributo("Mais a\u00e7\u00f5es da " + Eval("codigo_ci")) %>'><span aria-hidden="true" class="consultation-more-mark">&#8943;</span></summary>
