@@ -280,7 +280,7 @@
                     <div class="consultation-filters">
                     <div class="consultation-search">
                         <label>Buscar CI
-                            <asp:TextBox ID="txtBusca" runat="server" CssClass="text-field" MaxLength="160" placeholder="C&oacute;digo, assunto ou destinat&aacute;rio" autocomplete="new-password" spellcheck="false" data-ci-no-autofill="true" data-lpignore="true" data-1p-ignore="true"></asp:TextBox>
+                            <asp:TextBox ID="txtBusca" runat="server" CssClass="text-field" TextMode="Search" MaxLength="160" placeholder="C&oacute;digo, assunto ou destinat&aacute;rio" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true"></asp:TextBox>
                         </label>
                         <asp:Button ID="btnFiltrar" runat="server" Text="Buscar" CssClass="primary-button" OnClick="btnFiltrar_Click" />
                     </div>
@@ -710,15 +710,14 @@
                 </asp:Panel>
             </main>
         </div>
+    </form>
 
         <div class="password-modal" id="modalSenhaCI" aria-hidden="true">
             <div class="password-dialog" role="dialog" aria-modal="true" aria-labelledby="tituloSenhaCI">
                 <span class="eyebrow">Acesso protegido</span>
                 <h3 id="tituloSenhaCI">Confirmar a&ccedil;&atilde;o na CI</h3>
                 <p id="textoSenhaCI">Informe a senha para continuar.</p>
-                <label>Senha
-                    <input id="txtSenhaCICliente" class="text-field" type="password" autocomplete="current-password" />
-                </label>
+                <label id="labelSenhaCI">Senha</label>
                 <div class="modal-actions">
                     <button type="button" class="secondary-button" onclick="fecharSenhaCI();">Cancelar</button>
                     <button type="button" class="primary-button" onclick="confirmarSenhaCI();">Continuar</button>
@@ -744,58 +743,20 @@
 
                 marcarNavegacaoAtivaCI();
 
-                function protegerBuscaConsultaCI() {
-                    var campoBusca = document.getElementById('<%= txtBusca.ClientID %>');
-                    if (!campoBusca) return;
-
-                    var valorServidor = campoBusca.defaultValue || '';
-                    var usuarioInteragiu = false;
-                    var atributos = {
-                        autocomplete: 'new-password',
-                        autocorrect: 'off',
-                        autocapitalize: 'none',
-                        spellcheck: 'false',
-                        'aria-autocomplete': 'none',
-                        'data-lpignore': 'true',
-                        'data-1p-ignore': 'true',
-                        'data-form-type': 'other'
-                    };
-
-                    Object.keys(atributos).forEach(function (nome) {
-                        campoBusca.setAttribute(nome, atributos[nome]);
-                    });
-
-                    function marcarInteracaoUsuario() {
-                        usuarioInteragiu = true;
-                    }
-
-                    function restaurarValorServidorSeAutofill() {
-                        if (usuarioInteragiu) return;
-                        if (campoBusca.value !== valorServidor) {
-                            campoBusca.value = valorServidor;
-                        }
-                    }
-
-                    ['keydown', 'mousedown', 'touchstart', 'paste'].forEach(function (evento) {
-                        campoBusca.addEventListener(evento, marcarInteracaoUsuario);
-                    });
+                var campoBusca = document.getElementById('<%= txtBusca.ClientID %>');
+                if (campoBusca) {
                     campoBusca.addEventListener('keydown', function (evento) {
                         if (evento.key !== 'Enter' || evento.isComposing) return;
                         evento.preventDefault();
                         clicarBotaoFiltrarCI();
                     });
-
-                    window.setTimeout(restaurarValorServidorSeAutofill, 80);
-                    window.setTimeout(restaurarValorServidorSeAutofill, 450);
-                    window.setTimeout(restaurarValorServidorSeAutofill, 1200);
                 }
-
-                protegerBuscaConsultaCI();
 
                 var postbackCIPendente = null;
                 var origemModalSenhaCI = null;
                 var modalSenhaCI = document.getElementById('modalSenhaCI');
-                var campoSenhaCI = document.getElementById('txtSenhaCICliente');
+                var labelSenhaCI = document.getElementById('labelSenhaCI');
+                var campoSenhaCI = null;
                 var textoSenhaCI = document.getElementById('textoSenhaCI');
                 var salvandoCI = false;
                 var formularioAlterado = false;
@@ -827,12 +788,20 @@
                     origemModalSenhaCI = link;
                     postbackCIPendente = link ? link.getAttribute('href') : null;
                     if (textoSenhaCI) textoSenhaCI.textContent = 'Informe a senha para ' + (acao || 'continuar') + ' esta CI.';
-                    if (campoSenhaCI) campoSenhaCI.value = '';
                     if (modalSenhaCI) {
+                        // Keep password managers from treating the search as a login field.
+                        if (!campoSenhaCI) {
+                            campoSenhaCI = document.createElement('input');
+                            campoSenhaCI.type = 'password';
+                            campoSenhaCI.className = 'text-field';
+                            campoSenhaCI.autocomplete = 'off';
+                            labelSenhaCI.appendChild(campoSenhaCI);
+                        }
+                        campoSenhaCI.value = '';
                         modalSenhaCI.classList.add('is-open');
                         modalSenhaCI.setAttribute('aria-hidden', 'false');
+                        campoSenhaCI.focus();
                     }
-                    if (campoSenhaCI) window.setTimeout(function () { campoSenhaCI.focus(); }, 80);
                     return false;
                 };
 
@@ -849,7 +818,10 @@
                         modalSenhaCI.classList.remove('is-open');
                         modalSenhaCI.setAttribute('aria-hidden', 'true');
                     }
-                    if (campoSenhaCI) campoSenhaCI.value = '';
+                    if (campoSenhaCI) {
+                        labelSenhaCI.removeChild(campoSenhaCI);
+                        campoSenhaCI = null;
+                    }
                 };
 
                 window.confirmarSenhaCI = function () {
@@ -1792,6 +1764,5 @@
                 lembrarCriadoPorCI();
             })();
         </script>
-    </form>
 </body>
 </html>
