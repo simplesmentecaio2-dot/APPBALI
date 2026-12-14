@@ -461,6 +461,7 @@
         if (document.getElementById('guiadocomprador3')) return;
 
         var caminho = (window.location.pathname || '').toLowerCase();
+        var incluirClausulaUsado = /(?:^|\/)print-contrato(?:vn|vu)(?:jeep|byd)?\.aspx$/.test(caminho);
         var guiaMarca = caminho.indexOf('/jeep/') >= 0 ? {
             slug: 'jeep',
             nome: 'JEEP',
@@ -556,6 +557,13 @@
                     '<span>Todo ve&iacute;culo usado entregue como parte de pagamento deve passar por confer&ecirc;ncia documental e vistoria cautelar pr&eacute;via. O custo, quando aplic&aacute;vel, &eacute; de responsabilidade do cliente.</span>',
                 '</div>',
                 '<div class="bali-guide3-subtitle">RECEBIMENTO DO VE&Iacute;CULO USADO INCLUSO COMO PARTE DE PAGAMENTO <span>PLACA: ' + escaparHtml(placa) + '</span></div>',
+                incluirClausulaUsado ? [
+                    '<div class="bali-guide3-clause">',
+                        '<p><strong>Cl&aacute;usula de inclus&atilde;o de ve&iacute;culo usado.</strong> A inclus&atilde;o do usado como parte do pagamento depende de avalia&ccedil;&atilde;o e aprova&ccedil;&atilde;o comercial da concession&aacute;ria, considerando a conserva&ccedil;&atilde;o, as condi&ccedil;&otilde;es mec&acirc;nicas, a documenta&ccedil;&atilde;o e a proced&ecirc;ncia do ve&iacute;culo.</p>',
+                        '<p>A avalia&ccedil;&atilde;o &eacute; v&aacute;lida por <strong>15 (quinze) dias corridos</strong>, contados da data de sua emiss&atilde;o. Se, ao fim do prazo, o ve&iacute;culo n&atilde;o tiver sido efetivamente entregue ou a negocia&ccedil;&atilde;o n&atilde;o tiver sido conclu&iacute;da, ser&aacute; necess&aacute;ria nova avalia&ccedil;&atilde;o. Qualquer altera&ccedil;&atilde;o no valor ofertado ser&aacute; informada ao cliente e depender&aacute; de sua concord&acirc;ncia.</p>',
+                        '<p>A aceita&ccedil;&atilde;o definitiva depende da aprova&ccedil;&atilde;o do ve&iacute;culo, da apresenta&ccedil;&atilde;o de laudo cautelar aprovado e da regularidade da documenta&ccedil;&atilde;o, observadas a boa-f&eacute; e a transpar&ecirc;ncia, nos termos dos arts. 421 e 422 do C&oacute;digo Civil.</p>',
+                    '</div>'
+                ].join('') : '',
                 '<div class="bali-guide3-list">',
                     linhaChecklist('VE&Iacute;CULO SEM RESERVA OU CDC: DUT/CRV em branco, 2 vias da procura&ccedil;&atilde;o p&uacute;blica para ' + guiaMarca.empresa + ', CNPJ ' + guiaMarca.cnpj + ', sem vedar substabelecimento e sem data de vencimento.'),
                     linhaChecklist('VE&Iacute;CULO COM LEASING: DUT/CRV em branco, 2 vias da procura&ccedil;&atilde;o p&uacute;blica para ' + guiaMarca.empresa + ', sem vedar substabelecimento, sem data de vencimento e com reconhecimento de firma quando exigido.'),
